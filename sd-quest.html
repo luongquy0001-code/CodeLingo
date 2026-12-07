@@ -1,0 +1,465 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sd Quest – Học Sd như chơi game</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f8f1;--card:#fff;--tx:#1f2a1f;--mut:#6b7a6b;--g:#58cc02;--gd:#46a302;--r:#ff4b4b;--y:#ffb800;--b:#1cb0f6;--bd:#dfe5d6;--code:#eef2e6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--card:#1f2c33;--tx:#eef3ee;--mut:#9fb0a8;--bd:#37464f;--code:#16242a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131f24;--card:#1f2c33;--tx:#eef3ee;--mut:#9fb0a8;--bd:#37464f;--code:#16242a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+.top{display:flex;gap:8px;justify-content:space-between;font-weight:800;margin-bottom:10px}
+.chip{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:6px 10px}
+.lv{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:14px}
+.bar{height:12px;border-radius:8px;background:var(--bd);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);transition:width .4s}
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0}
+.node{width:84px;height:84px;border-radius:50%;border:0;font-size:34px;background:var(--g);box-shadow:0 6px 0 var(--gd);cursor:pointer;position:relative}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gd)}
+.node.lock{background:#b5bdb0;box-shadow:0 6px 0 #99a194;cursor:not-allowed;filter:grayscale(.6)}
+.node.done{background:var(--y);box-shadow:0 6px 0 #c98f00}
+.lbl{font-weight:800;text-align:center;margin-top:-6px}.lbl small{display:block;color:var(--mut);font-weight:600}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:800 16px inherit;font-family:inherit;color:#fff;background:var(--g);box-shadow:0 4px 0 var(--gd);cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+.btn:disabled{background:#b5bdb0;box-shadow:0 4px 0 #99a194;cursor:not-allowed}.btn.b{background:var(--b);box-shadow:0 4px 0 #1387bd}.btn.r{background:var(--r);box-shadow:0 4px 0 #c23636}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+pre{background:var(--code);border-radius:12px;padding:12px;overflow-x:auto;margin:10px 0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;padding:12px 14px;margin:8px 0;font:600 16px inherit;font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.opt.sel{border-color:var(--b);background:rgba(28,176,246,.12)}.opt.ok{border-color:var(--g);background:rgba(88,204,2,.18)}.opt.no{border-color:var(--r);background:rgba(255,75,75,.15)}
+.tk{display:inline-block;margin:4px;padding:8px 10px;border-radius:10px;border:2px solid var(--bd);border-bottom-width:4px;background:var(--card);color:var(--tx);font:600 14px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.tray{min-height:58px;border:2px dashed var(--bd);border-radius:14px;padding:6px;margin:8px 0}
+.fb{border-radius:14px;padding:12px;margin:12px 0;font-weight:700}.fb.ok{background:rgba(88,204,2,.18)}.fb.no{background:rgba(255,75,75,.15)}.fb span{font-weight:500;display:block}
+.prog{display:flex;gap:10px;align-items:center;margin:6px 0 14px}.prog .bar{flex:1;margin:0}
+.big{text-align:center;font-size:64px}.row{display:flex;gap:8px}.row>*{flex:1}
+a.x{color:var(--mut);text-decoration:none;font-size:22px;cursor:pointer;background:none;border:0}
+
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 15% 10%,rgba(88,204,2,.28),transparent 70%),radial-gradient(55% 45% at 90% 85%,rgba(28,176,246,.26),transparent 70%),radial-gradient(40% 30% at 70% 30%,rgba(255,184,0,.16),transparent 70%);animation:breathe 6s ease-in-out infinite}
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;background:var(--tx);opacity:0;animation:dim 6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes dim{0%,100%{opacity:0}50%{opacity:.07}}
+.node:not(.lock){animation:bob 3.2s ease-in-out infinite}
+.node.cur{animation:bob 3.2s ease-in-out infinite,ring 1.8s ease-out infinite}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes ring{0%{box-shadow:0 6px 0 var(--gd),0 0 0 0 rgba(88,204,2,.55)}100%{box-shadow:0 6px 0 var(--gd),0 0 0 22px rgba(88,204,2,0)}}
+#app.enter>*{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+#app.enter>*:nth-child(2){animation-delay:.06s}#app.enter>*:nth-child(3){animation-delay:.12s}#app.enter>*:nth-child(4){animation-delay:.18s}
+#app.enter .path>div{animation:appear .55s calc(var(--i)*.06s) both}
+@keyframes up{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes appear{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes pop{0%{scale:.92}60%{scale:1.04}100%{scale:1}}
+@keyframes shake{0%,100%{translate:0}20%{translate:-7px}40%{translate:7px}60%{translate:-5px}80%{translate:5px}}
+.fb{animation:pop .3s}.opt.ok{animation:pop .4s}.opt.no,.tray.bad{animation:shake .4s}
+.bar i{background:linear-gradient(90deg,var(--g),#9be15d,var(--g));background-size:200% 100%;animation:shine 2.5s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.big{animation:hop 1.6s ease-in-out infinite}@keyframes hop{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.top .chip:first-child{animation:fire 2s ease-in-out infinite alternate}@keyframes fire{from{box-shadow:0 0 0 rgba(255,120,0,0)}to{box-shadow:0 0 14px rgba(255,150,0,.6)}}
+.fx{position:fixed;z-index:70;pointer-events:none;font-weight:900;color:var(--g);font-size:22px;animation:fly 1s ease-out forwards}@keyframes fly{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -80px}}
+.cf{position:fixed;top:-20px;z-index:70;pointer-events:none;width:10px;height:14px;animation:fall linear forwards}@keyframes fall{to{translate:var(--dx) 110vh;rotate:720deg}}
+.btn{transition:transform .1s,filter .2s}.btn:hover:not(:disabled){filter:brightness(1.08)}.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--gd)}
+.opt,.tk{transition:transform .12s,border-color .2s,background .2s}.opt:hover:not(:disabled),.tk:hover:not(:disabled){transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+const Q={
+1:["Khuôn lệnh","🧱",[
+["mc","Thành phần nào đánh dấu câu lệnh đã kết thúc?","",["sta","iid","ed","ref*"],2,"ed là chốt: đóng câu lệnh."],
+["mc","Một chương trình Sd có bao nhiêu khung sta(main)?","",["Đúng một","Tùy ý","Không cần","Hai"],0,"Mọi chương trình có đúng một sta(main)."],
+["ord","Ghép lệnh in chữ Xin chao:",["iid:","sta(pri)","=>","\"Xin chao\"","ed"],"Khuôn: iid: sta(pri) => nội dung ed."],
+["mc","Khung main bắt buộc khép bằng lệnh nào?","",["iid: ref* 0 ed","end","return","stop"],0,"ref* 0 trả mã 0 = thành công."],
+["mc","Ghi chú trong Sd nằm giữa:","",["// ... //","\\\\ ... \\\\","# ... #","/* ... */"],1,"Ghi chú nằm giữa hai cặp dấu gạch ngược."]]],
+2:["Biến & kiểu","📦",[
+["mc","a = 7, b = 2. Giá trị của a / b (int)?","",["3.5","3","4","2"],1,"Chia hai số nguyên cho kết quả nguyên."],
+["mc","Với a = 7, b = 2: a % b bằng?","",["1","3","0","2"],0,"% lấy phần dư."],
+["mc","Sau iid: sta(int a) ed, a có giá trị ban đầu?","",["rác","0","null","1"],1,"Giá trị mặc định của int là 0."],
+["mc","Muốn so sánh bằng nhau, dùng?","",["=","==","=>","edt"],1,"= gán, == so sánh. Dùng = trong điều kiện là lỗi E303."],
+["ord","Khai báo b và gán 7:",["iid:","sta(int b)","=>","edt:","sta(b = 7)","ed"],"edt báo rằng thân sửa giá trị biến."]]],
+3:["In & nhập","⌨️",[
+["mc","a = 3, b = 4. Chuỗi \"/d{a + b}\" in ra?","",["a + b","7","34","/d7"],1,"/d{...} nhúng số nguyên đã tính."],
+["mc","f = 3.5. Chuỗi \"/f{f}\" in ra?","",["3.5","3.50","4","3.500"],1,"/f in 2 chữ số lẻ."],
+["mc","Muốn in một dấu / thật trong chuỗi, viết?","",["/","//","\\/","/s"],1,"// là một dấu / thật."],
+["ord","Nhập giá trị cho biến a:",["iid:","sta(ipt)","=>","edt:","sta(a)","ed"],"ipt nhập theo kiểu của biến."],
+["mc","Mỗi lệnh pri in xong thì?","",["ở lại cùng dòng","tự xuống dòng","dừng chương trình","xóa màn hình"],1,"pri tự xuống dòng."]]],
+4:["Rẽ nhánh","🔀",[
+["mc","Khối rẽ nhánh khép bằng?","",["dbl ed","bln ed","ref* 0","end"],1,"bolean khép bằng bln ed."],
+["mc","diem = 7.0. Nhánh: >= 8.0 Gioi, >= 6.5 Kha, >= 5.0 Trung binh, else Yeu. In ra?","",["Gioi","Kha","Trung binh","Yeu"],1,"Nhánh đúng đầu tiên từ trên xuống được chạy."],
+["mc","Nên xếp điều kiện thế nào?","",["Rộng trước, hẹp sau","Hẹp trước, rộng sau","Ngẫu nhiên","Không quan trọng"],1,"Nếu >= 5.0 đứng đầu, điểm 9 cũng lọt vào đó."],
+["ord","Mở khối rẽ nhánh:",["iid:","sta(bolean)","=>","cdn,tf:"],"Hai thẻ cdn và tf, đầu khối kết thúc bằng dấu hai chấm."],
+["mc","Nhánh sta(else) phải nằm ở đâu?","",["Đầu khối","Giữa khối","Cuối khối","Ngoài khối"],2,"else nằm cuối, nếu không là lỗi E306."]]],
+5:["Vòng lặp","🔁",[
+["mc","Tổng i từ 1 đến 10 bằng?","",["45","55","10","100"],1,"1 + 2 + ... + 10 = 55."],
+["mc","Vòng lặp khép bằng?","",["bln ed","dbl ed","ref* 0","brk"],1,"Họ đôi khép bằng dbl ed."],
+["ord","Đầu vòng for cho i từ 1 đến 10:",["dbl","sta(int i = 1","'","i <= 10","'","i++)","{"],"Ba mục (khởi tạo, điều kiện, bước) ngăn bằng dấu nháy đơn."],
+["mc","iid: brk ed làm gì?","",["Bỏ qua lượt này","Thoát hẳn vòng lặp gần nhất","Dừng chương trình","Khép vòng"],1,"nxt mới là bỏ qua lượt."],
+["mc","n = 12345; while n > 0: tong += n % 10; n = n / 10. tong =?","",["5","15","12345","54321"],1,"5 + 4 + 3 + 2 + 1 = 15."]]],
+6:["Mảng & chuỗi","🧮",[
+["mc","Mảng int a[5] có chỉ số hợp lệ?","",["1 đến 5","0 đến 4","0 đến 5","1 đến 4"],1,"Chỉ số bắt đầu từ 0."],
+["mc","Truy cập a[5] khi mảng có 5 phần tử gây lỗi?","",["E301","E404","E202","E303"],1,"Chỉ số vượt khoảng: E404."],
+["ord","Khai báo mảng 5 số:",["iid:","sta(int a[5])","=>","edt:","sta(a = [4 ' 9 ' 1 ' 7 ' 3])","ed"],"Giá trị đầu nằm trong [ ] và ngăn bằng dấu nháy đơn."],
+["mc","str.len(\"Sd++\") cho kết quả?","",["3","4","5","Sd++"],1,"Chuỗi Sd++ dài 4 ký tự."],
+["mc","Các giá trị đầu của mảng ngăn nhau bằng?","",["dấu phẩy","dấu nháy đơn '","dấu chấm phẩy","khoảng trắng"],1,"Ví dụ: [4 ' 9 ' 1]."]]],
+7:["Hàm & thủ tục","🧩",[
+["mc","Hàm có kết quả mở bằng?","",["iid: sta(fn) => rtn:","iid: sta(void) => unkw:","iid: call f() ed","sta(main)"],0,"fn có thẻ rtn, khép bằng fn ed."],
+["mc","Khối void khép bằng?","",["fn ed","void ed","dbl ed","strt ed"],1,"Thủ tục: sta(void) => unkw:, khép void ed."],
+["mc","Thủ tục được gọi bằng?","",["iid: call ten(...) ed","iid: ref* ten ed","iid: sta(void) ed","ten() $"],0,"Thủ tục gọi như một lệnh."],
+["mc","Hàm đệ quy giaithua(5) cho?","",["25","120","60","5"],1,"5! = 120; nhánh n <= 1 là điểm dừng."],
+["ord","Trả về a + b:",["iid:","ref*","a + b","ed"],"Thân hàm kết thúc bằng iid: ref* giá-trị ed."]]],
+8:["Cấu trúc struct","🗂️",[
+["mc","struct khép bằng?","",["strt ed","dbl ed","fn ed","bln ed"],0,"struct là họ đơn, khép strt ed."],
+["mc","struct có thẻ đặc tả nào?","",["dta","cdn","unkw","rtn"],0,"Chỉ một thẻ dta (data)."],
+["mc","Các trường trong struct ngăn nhau bằng?","",["dấu phẩy","dấu nháy đơn '","dấu chấm phẩy","xuống dòng"],1,"Trường ngăn bằng ' và không trùng tên."],
+["ord","Gán tên cho sinh viên sv:",["iid:","sta(sv.ten","=","\"An\")","ed"],"Truy cập trường bằng dấu chấm: sv.ten."],
+["mc","Hai trường cùng tên trong một struct gây lỗi?","",["E302","E404","E101","E208"],0,"Tên không được trùng: E302."]]],
+9:["Gỡ lỗi","🐞",[
+["mc","Dùng biến chưa khai báo gây lỗi?","",["E301","E204","E404","E101"],0,"E301: biến chưa khai báo."],
+["mc","Main thiếu iid: ref* ... ed ở cuối bị lỗi?","",["E301","E204","E404","E303"],1,"E204: khung main thiếu ref*."],
+["mc","Vòng while không chỉnh biến trong điều kiện sẽ?","",["dừng ngay","chạy mãi (W201)","báo E404","bị bỏ qua"],1,"Cảnh báo W201: vòng lặp chạy mãi."],
+["mc","ref* 2 ở cuối chương trình nghĩa là?","",["thành công","điểm lỗi do bạn quy định","dừng ở dòng 2","lặp 2 lần"],1,"0 là thành công, khác 0 là điểm lỗi."],
+["mc","Chốt khép đúng của bolean, vòng lặp, struct?","",["bln, dbl, strt","dbl, bln, strt","strt, bln, dbl","bln, strt, dbl"],0,"Mỗi khối có chốt riêng."]]],
+10:["Sd++ ssta / ##","✨",[
+["mc","Chương trình Sd++ mở bằng?","",["ssta {","sta(main){","define[","imp*"],0,"ssta là nắp mở hộp."],
+["mc","Chương trình Sd++ đóng bằng?","",["##","$$","€","fn ed"],0,"## kết thúc tất cả và dọn Heap."],
+["mc","Thiếu ## cuối tệp gây lỗi?","",["E208","E101","E301","E404"],0,"E208: thiếu ##."],
+["mc","$$ đứng ngoài khối ids sb là?","",["Hard Halt: dừng cả hệ thống","Reback","ghi chú","mở khối"],0,"Đừng dùng $$ ngoài ids sb trừ khi muốn dừng khẩn."],
+["mc","Cờ chốt một câu lệnh trong Sd++?","",["$","€","##","₫"],0,"$ chốt câu lệnh trong khung."]]],
+11:["Toàn cục & define","🌐",[
+["mc","Biến toàn cục trần khai báo bằng?","",["ids.g: ... ₫","iid: sta(g) ed","define $","ptr $"],0,"Chốt bằng ₫ đúng một lần ở cuối dòng."],
+["mc","Gọi lại biến toàn cục x?","",["ids(x).g","x.g","global x","@x"],0,"Cách đọc: ids(tên).g."],
+["mc","Khối define[...]{ ... } chốt bằng?","",["€","$","₫","##"],0,"€ chốt khung ngoài."],
+["mc","ids.edt: text = \"main\" làm gì?","",["Đặt tên main cho khung chính","In chữ main","Khai báo biến","Kết thúc"],0,"define đổi tên cho khung chương trình chính."],
+["ord","Khai báo biến cục bộ t = 5:",["iptedt.int","t","=","5","$"],"Biến cục bộ không trùng tên biến toàn cục (E302)."]]],
+12:["Con trỏ & Heap","🧠",[
+["mc","@temp cho kết quả?","",["địa chỉ của temp","giá trị của temp","kích thước","nhãn"],0,"@ lấy địa chỉ."],
+["mc","temp = 20, p = @temp, *p = *p + 5. temp bằng?","",["20","25","5","@temp"],1,"*p sửa chính temp."],
+["mc","Xin n byte từ Heap?","",["sta.alloc(n)","sta.free(n)","@alloc","new n"],0,"alloc cấp phát, trả con trỏ."],
+["mc","Mỗi sta.alloc cần có?","",["sta.free tương ứng","##","define","$$"],0,"Cấp phát thì phải giải phóng."],
+["mc","sta.alloc(32), mỗi ô 8 byte. Được mấy ô?","",["2","4","8","32"],1,"32 / 8 = 4 ô."]]],
+13:["Reback","🔄",[
+["mc","Cờ nào là Reback (quay lại đầu khối)?","",["$$","$","€","##"],0,"$$ là Reback."],
+["mc","Nhánh hoàn tất, thoát khối dùng?","",["transf $","$$","@","ids.g"],0,"transf $ hoặc break $."],
+["mc","Khối ids sb(biến) khép bằng?","",["} $","bln ed","dbl ed","##"],0,"Khối chọn lọc đóng bằng } $."],
+["mc","Nhánh sửa temp rồi gặp $$ thì?","",["Xét lại điều kiện từ đầu khối","Thoát khối","Dừng chương trình","Báo lỗi"],0,"Reback: điều kiện được xét lại với giá trị mới."],
+["mc","break $ dùng để?","",["Thoát khối ngay ở nhánh không xử lý được","Reback","Mở khối","Khai báo biến"],0,"break $ thoát ngay."]]],
+14:["defk & cờ riêng","🧪",[
+["mc","Khối defk phải kết thúc bằng gì?","",["#","$","€","##"],0,"Thiếu # là lỗi E210."],
+["mc","Định nghĩa lại cờ dành riêng như $ hay ## gây lỗi?","",["E209","E210","E301","E404"],0,"Cờ dành riêng không được ghi đè: E209."],
+["mc","Trong defk, dấu * trong end.sta * end.iid nghĩa là?","",["nhân","mọi","con trỏ","chú thích"],1,"Dấu * nghĩa là mọi."],
+["mc","Ký hiệu :& giúp được gì?","",["Bỏ việc gõ $ sau từng dòng","Dừng chương trình","Khai báo biến","Nạp thư viện"],0,"Trình biên dịch tự thêm kết ẩn cho các lệnh trên dòng :&."],
+["mc","Dòng :& có sinh lệnh khi chạy không?","",["Có","Không, chỉ trình biên dịch đọc","Chỉ khi có ##","Chỉ trong main"],1,"Dòng :& không sinh lệnh nào khi chạy."]]],
+15:["Thư viện chuẩn","📚",[
+["mc","Nạp thư viện math trong Sd viết?","",["imp*math.ed","imp*math.$","use math","include math"],0,"Sd dùng .ed, Sd++ dùng .$."],
+["mc","Dùng hàm của thư viện chưa nạp gây lỗi?","",["E205","E211","E215","E301"],0,"E205: thư viện chưa nạp."],
+["mc","math.pow(2 ' 10) cho?","",["20","1024","100","512"],1,"2 mũ 10 = 1024."],
+["mc","math.max(3 ' 8) cho?","",["3","8","11","24"],1,"Số lớn hơn: 8."],
+["mc","Hai tệp nạp lẫn nhau tạo thành vòng tròn gây lỗi?","",["E211","E215","E205","E208"],0,"E211: nạp vòng tròn. E215 là không tìm thấy tệp."]]],
+16:["Trình biên dịch","⚙️",[
+["ord","Tách thành token dòng a = 5 + 3 $ theo thứ tự:",["a","=","5","+","3","$"],"Bộ phân tích chia dòng mã thành các token."],
+["mc","Mỗi biến phải được khai báo trước khi dùng, nếu không là lỗi?","",["E301","E302","E204","E101"],0,"E301 chưa khai báo, E302 trùng tên."],
+["mc","main thiếu ref* ở cuối bị lỗi?","",["E204","E207","E103","E405"],0,"E204 cho main, E207 cho hàm fn."],
+["mc","Mỗi sta.alloc không có sta.free cùng khung bị cảnh báo?","",["W302","W201","W203","W301"],0,"W302: còn vùng nhớ chưa trả."],
+["mc","Khi khớp token, ## và $$ được ưu tiên thế nào?","",["Khớp dài nhất trước","Khớp ngắn nhất trước","Ngẫu nhiên","Bị bỏ qua"],0,"Khớp dài nhất: $$ trước $, ## trước #."]]],
+17:["Dự án tổng hợp","🏗️",[
+["ord","Khai báo mảng 3 học sinh:",["iid:","sta(HocSinh ds[3])","ed"],"Mảng struct khai báo như mảng thường."],
+["mc","Vì sao hàm xếp loại đặt nhánh >= 8.0 trước >= 5.0?","",["Hẹp trước, rộng sau","Cho đẹp","Bắt buộc theo cú pháp","Chạy nhanh hơn"],0,"Nhánh đúng đầu tiên thắng."],
+["mc","Truy cập điểm của học sinh thứ i viết?","",["ds[i].diem","ds.diem[i]","ds(i).diem","diem@i"],0,"Mảng rồi trường: ds[i].diem."],
+["mc","Vì sao trung bình lớp viết tong / 3.0?","",["Để chia số thực, không cắt phần lẻ","Bắt buộc có .0","Để tránh E401","Để nhanh hơn"],0,"Chia số nguyên sẽ cắt phần lẻ."],
+["mc","Nhập tên học sinh i vào ds[i].ten dùng lệnh?","",["sta(ipt) => edt: sta(ds[i].ten)","sta(pri) => ds[i].ten","ipt ds[i].ten","edt ds[i].ten"],0,"ipt nhập theo kiểu của biến."]]],
+18:["Ứng dụng thực hành","🛍️",[
+["mc","Thành tiền của một hàng tính bằng?","",["h.sl * h.gia","h.sl + h.gia","h.ten * h.gia","h.gia / h.sl"],0,"Số lượng nhân đơn giá."],
+["mc","Tổng của 10 x 3.5, 5 x 12.0 và 1 x 150.0?","",["245.0","195.0","215.0","175.0"],0,"35 + 60 + 150 = 245."],
+["mc","iid: sta(Hang h) => edt: sta(h = ds[i]) ed làm gì?","",["Sao chép toàn bộ trường vào h","Tạo con trỏ","Xóa ds[i]","Báo lỗi"],0,"Gán struct cùng kiểu sao chép mọi trường."],
+["mc","Dùng vòng for để duyệt mảng ds[3] thì i chạy từ?","",["0 đến 2","1 đến 3","0 đến 3","1 đến 2"],0,"Chỉ số hợp lệ 0..2."],
+["mc","Để in số tiền hai chữ số lẻ dùng?","",["/f{x}","/d{x}","/s{x}","/b{x}"],0,"/f in 2 chữ số lẻ."]]],
+19:["Đặc tả chặt","🔬",[
+["mc","Chia số nguyên cho 0 gây lỗi?","",["E401","E404","E405","E303"],0,"E401: chia cho 0."],
+["mc","Số nguyên int vượt giới hạn an toàn gây lỗi?","",["E405","E401","E208","E103"],0,"int an toàn đến 2^53."],
+["mc","Gọi hàm sai số đối số gây lỗi?","",["E304","E303","E301","E207"],0,"E304: sai số đối số."],
+["mc","Chuỗi thiếu dấu nháy đóng gây lỗi?","",["E103","E101","E102","E204"],0,"E103: chuỗi phải đủ cặp nháy kép."],
+["mc","x = 5, p = @x, *p = *p + 1. x bằng?","",["5","6","@x","1"],1,"p trỏ vào x nên x thành 6."]]],
+20:["Biên dịch sdc","🚀",[
+["mc","Lệnh nào tạo tệp chạy từ bai.sd?","",["sdc bai.sd","run bai.sd","gcc bai.sd","sd bai.sd"],0,"sdc bai.sd tạo tệp chạy cạnh tệp nguồn."],
+["mc","Cờ nào biên dịch rồi chạy ngay?","",["-r","-o","-S","--keep-c"],0,"-r: biên dịch rồi chạy."],
+["mc","Cờ -S làm gì?","",["Chỉ sinh mã C, không gọi gcc","Chạy ngay","Đặt tên tệp","Tối ưu mạnh"],0,"-S chỉ sinh bai.c."],
+["mc","sdc cần gì trên máy?","",["Trình biên dịch C (gcc, clang, tcc)","Máy ảo Java","Python","Trình duyệt"],0,"sdc là chương trình Node.js cần một trình biên dịch C."],
+["mc","Lỗi E404 chỉ số ngoài khoảng được báo lúc nào?","",["Khi chạy","Khi đọc cú pháp","Khi nạp thư viện","Khi cài sdc"],0,"E404 là lỗi lúc chạy; E1xx–E3xx là lúc biên dịch."]]],
+21:["Thanh ghi & AaC","🎛️",[
+["mc","AaC mức 3 thêm gì so với mức 2?","",["Nạp và xóa thanh ghi","Con trỏ","Vòng lặp","Thư viện"],0,"Mức 3 là mức 2 cộng nạp và xóa thanh ghi."],
+["mc","0Ax là gì?","",["Tên thanh ghi A","Số thập lục phân","Một cờ chốt","Một thư viện"],0,"0Ax là tên thanh ghi A."],
+["mc","nx{0Ax, 0Bx} làm gì?","",["Ghi đè 0 lên các thanh ghi liệt kê","Nạp 0Ax và 0Bx","Nhân hai thanh ghi","Dừng chương trình"],0,"nx (Nullify) ghi đè 0."],
+["mc","Vì sao :p được gọi là nguyên tử?","",["Đẩy kết quả và xóa thanh ghi trong một nhịp","Nó chỉ chạy một lần","Nó rất nhỏ","Nó không cần $"],0,"Không lệnh nào chen vào giữa việc đọc và xóa."],
+["mc","*m(a) làm gì trong vùng AaC?","",["Đọc giá trị mà a đang trỏ tới","Xóa a","Khai báo a","Gán a bằng 0"],0,"*m(a) đọc giá trị a trỏ tới để đưa vào thanh ghi."]]],
+22:["Luồng mã phẳng","➖",[
+["mc","//e trong chuỗi dùng để?","",["Ngắt dòng khi in","In dấu /","Kết thúc chuỗi","Ghi chú"],0,"//e là xuống dòng trong chuỗi."],
+["mc","// theo sau một chữ khác e trong chuỗi gây lỗi?","",["E104","E103","E101","E102"],0,"E104: // phải là //e."],
+["mc","Xuống dòng vật lý ngay trong chuỗi gây lỗi?","",["E103","E104","E208","E405"],0,"E103: chuỗi không được chứa xuống dòng."],
+["mc","Trong luồng phẳng, pha cú pháp tách lệnh theo?","",["Cờ chốt","Xuống dòng","Dấu cách","Dấu phẩy"],0,"Lệnh tách theo cờ chốt, không theo dòng."],
+["mc","Ghi chú mở mà không đóng gây lỗi?","",["E101","E103","E104","E301"],0,"E101: ghi chú chưa đóng."]]],
+23:["Định dạng .sdall","🧷",[
+["mc","Trong .sdall các ngăn được phân tách bằng?","",[";","$$","#","##"],0,"Dấu ; ở tầng ngoài cùng, giữa hai ngăn."],
+["mc","Mỗi dấu ; trong .sdall có tác dụng gì?","",["Đặt lại bảng ký hiệu","Dừng chương trình","Nạp thư viện","Mở khối"],0,"Mỗi ngăn có bảng ký hiệu riêng."],
+["mc","Đặt ; bên trong một ngăn gây lỗi?","",["E102","E208","E301","E404"],0,"E102: ; chỉ đứng ở tầng ngoài cùng."],
+["mc","Quy tắc E208 (thiếu ##) áp dụng cho?","",["Từng ngăn Sd++","Cả tệp","Chỉ ngăn đầu","Chỉ ngăn cuối"],0,"Mỗi ssta phải có ## của nó trong ngăn."],
+["mc","Một tệp .sdall có thể gom những tầng nào?","",["Sd, Sd++ và thanh ghi","Chỉ Sd++","Chỉ thanh ghi","Chỉ Sd"],0,"Ba tầng: Sd quá khứ, Sd++ hiện tại, thanh ghi."]]],
+24:["Máy SdM","🖥️",[
+["mc","Máy SdM bắt đầu chạy với pc bằng?","",["0","1","255","Tùy tệp"],0,"Lệnh đầu tiên phải nằm ở ô 0."],
+["mc","Mã máy của mv r5, 9 là?","",["0x01500009","0x10120003","0x24000000","0x0B300004"],0,"op = 01, a = 5, b = 0, imm = 0009."],
+["mc","0x24000000 là lệnh nào?","",["rt","hl","pt r1","ld"],0,"rt: trở về."],
+["mc","0x10120003 là lệnh nào?","",["ld r1, [r2+3]","mv r1, 3","st r1, r2","jn r1, 3"],0,"ld đọc bộ nhớ vào thanh ghi."],
+["mc","Một lệnh SdM trong bài dài bao nhiêu bit?","",["32 bit","16 bit","8 bit","64 bit"],0,"Mã dạng 0x01500009 là 32 bit."]]],
+25:["Số học & logic","➕",[
+["mc","mv r1,8; mv r2,3; sb r1,r2. r1 bằng?","",["5","11","24","3"],0,"sb: trừ, 8 - 3 = 5."],
+["mc","ml r1,r2 làm gì?","",["Nhân r1 với r2","Chia","Cộng","Dịch bit"],0,"ml là nhân."],
+["mc","Muốn biết số chẵn hay lẻ, dùng lệnh an với?","",["1","0","2","255"],0,"an với 1 lấy bit thấp nhất; 0 là chẵn."],
+["mc","Nhân 7 với 10 bằng 7 x 8 + 7 x 2 dùng lệnh?","",["sl (dịch trái)","sr","an","pt"],0,"Dịch trái 3 bit là nhân 8, 1 bit là nhân 2."],
+["mc","Lệnh pt r1 làm gì?","",["In giá trị r1","Xóa r1","Nạp r1","Nhảy"],0,"pt in giá trị thanh ghi ra ngoài."]]],
+26:["Bộ nhớ SdM","🧱",[
+["mc","Ghi thanh ghi r1 vào ô nhớ [r2+1] dùng?","",["st [r2+1],r1","ld [r2+1],r1","mv r1,[r2+1]","pt r1"],0,"st ghi, ld đọc."],
+["mc","Đọc ô nhớ [r2+0] vào r3 dùng?","",["ld r3,[r2+0]","st r3,[r2+0]","mv r3,r2","ai r3,0"],0,"ld đọc bộ nhớ vào thanh ghi."],
+["mc","Trong ví dụ, 3 ô nhớ chứa 10, 20, 30 cộng lại in ra?","",["60","30","50","10"],0,"10 + 20 + 30 = 60."],
+["mc","dd 1,2 trong chương trình làm gì?","",["Khai báo dữ liệu 1 và 2 trong bộ nhớ","Cộng 1 và 2","Dừng máy","Gọi hàm"],0,"dd đặt dữ liệu."],
+["mc","Hoán đổi hai ô nhớ cần mấy thanh ghi tạm?","",["Hai","Một","Không","Ba"],0,"Đọc cả hai vào thanh ghi rồi ghi chéo lại."]]],
+27:["Nhãn & lệnh nhảy","🏷️",[
+["mc","lp: trong mã SdM là?","",["Một nhãn","Một lệnh in","Một hàm","Một ghi chú"],0,"Nhãn đánh dấu vị trí để nhảy tới."],
+["mc","jn r2,lp nhảy khi nào?","",["Khi r2 khác 0","Khi r2 bằng 0","Luôn luôn","Khi r2 âm"],0,"jn: nhảy nếu khác 0."],
+["mc","jz r1,xong nhảy khi nào?","",["Khi r1 bằng 0","Khi r1 khác 0","Luôn luôn","Khi r1 âm"],0,"jz: nhảy nếu bằng 0."],
+["mc","r1 = 1, r2 = 10, lặp: ad r1,r1; ai r2,-1; jn r2,lp. r1 sau vòng lặp?","",["1024","100","20","10"],0,"Nhân đôi 10 lần: 2^10 = 1024."],
+["mc","Đếm bit 1 của 181 (10110101) được?","",["5","4","6","8"],0,"Có 5 bit 1."]]],
+28:["Hàm & ngăn xếp","📞",[
+["mc","Gọi hàm cb trong SdM viết?","",["cl cb","call cb()","jn cb","rt cb"],0,"cl gọi hàm, rt trở về."],
+["mc","Hàm kết thúc bằng lệnh?","",["rt","hl","pt","dd"],0,"rt trở về nơi gọi."],
+["mc","Chương trình kết thúc hẳn bằng lệnh?","",["hl","rt","cl","jm"],0,"hl dừng máy."],
+["mc","Hàm cb nhân r1 với r1 hai lần. Với r1 = 3 kết quả?","",["27","9","6","81"],0,"3 x 3 x 3 = 27."],
+["mc","Hàm max2(4, 9) để lại kết quả ở?","",["r1","r2","r3","pc"],0,"Kết quả trả về trong r1."]]],
+29:["Dạng gọn *m, :&","✂️",[
+["mc","Khung của chương trình SdM dạng gọn mở bằng?","",["sta main","ssta {","define[","imp*"],0,"sta main, rồi *m, các lệnh, hl, :&, ed."],
+["mc","*m đánh dấu gì?","",["Vùng mã máy mô phỏng","Con trỏ","Ghi chú","Thư viện"],0,"Sau *m là các lệnh SdM."],
+["mc","Dòng :& ở cuối nhóm lệnh để?","",["Trình biên dịch tự thêm kết cho các lệnh","In chữ","Dừng máy","Khai báo biến"],0,"Bỏ việc gõ cờ chốt sau từng dòng."],
+["mc","Hàm cb và main trong ví dụ là?","",["Hai khối sta riêng","Hai tệp","Hai thanh ghi","Hai nhãn"],0,"Mỗi hàm là một khối sta ... ed."]]],
+30:["sdc ra mã máy","🏭",[
+["mc","Vấn đề của imm = -1 trong or r1,r4 khi lắp mã?","",["32 bit 1 đè lên các trường khác","Chia cho 0","Hết bộ nhớ","Lỗi cú pháp"],0,"Không xóa bit cao thì op, a, b đều bị đè thành 1."],
+["mc","Cách giữ đúng 16 bit thấp của imm?","",["Cặp sl/sr 16 bit","Cộng thêm 1","Dùng pt","Dùng cl"],0,"Cặp dịch giữ lại 16 bit thấp."],
+["mc","Trình hợp dịch và máy ảo SdM đi kèm sách nằm ở?","",["sdm.py","sdc.exe","sd.js","sdm.c"],0,"sdm.py là hợp dịch và máy ảo trong một tệp Python."],
+["mc","Mã máy sl r3, 4 trên SdM là?","",["0x0B300004","0x01500009","0x24000000","0x10120003"],0,"op 0B, a = 3, imm = 4."]]],
+31:["Máy nhúng SdM-E","🔋",[
+["mc","Trường độ lệch của ld trong SdM-E có mấy bit?","",["5","16","8","32"],0,"5 bit, chỉ biểu diễn 0 đến 31."],
+["mc","Mã máy của pt r1 là?","",["0xB100","0xB800","0x4B04","0x5AFF"],0,"0xB100 là pt r1; 0xB800 là hl."],
+["mc","Mã máy của hl là?","",["0xB800","0xB100","0x4B04","0x5AFF"],0,"0xB800 là hl."],
+["mc","Nạp số 200 vào thanh ghi trong SdM-E cần?","",["Hai lệnh (mv rồi lh)","Một lệnh","Ba lệnh","Không thể"],0,"200 vượt 127 nên cần hai lệnh."],
+["mc","Mã 16 bit của sl r3, 4 là?","",["0x4B04","0x0B300004","0xB800","0xB100"],0,"01001 011 000 00100 = 0x4B04."]]],
+32:["Lập trình SdM-E","🧰",[
+["mc","Tính 2^10 trong SdM-E bằng cách?","",["Dịch trái 1 đi 10 bit","Cộng 10","Nhân 10","Dùng math.pow"],0,"2^10 là số 1 dịch trái 10 bit."],
+["mc","Nếu vòng lặp chạy mãi thì máy SdM sẽ?","",["Tự cắt sau giới hạn số lệnh","Chạy mãi","Báo E301","Tự xóa chương trình"],0,"Máy tự cắt sau giới hạn số lệnh."],
+["mc","Để đọc ld r1,[r2+40] khi độ lệch chỉ 5 bit, ta làm?","",["Cộng 40 vào r2 rồi đọc độ lệch 0","Dùng độ lệch 40","Đổi sang SdM","Không thể"],0,"ai r2,40 rồi ld với độ lệch 0."],
+["mc","Bit đang xét khi đếm bit luôn là?","",["Bit thấp nhất","Bit cao nhất","Bit giữa","Bit dấu"],0,"Lấy bit thấp nhất rồi dịch phải bỏ nó."]]],
+33:["CPU bằng Verilog","🔩",[
+["mc","Verilog trong chương 33 dùng để mô tả?","",["CPU SdM-E ở mức mạch số","Trình duyệt","Hàm Sd","Thư viện math"],0,"Từ bộ lệnh đến mạch số."],
+["mc","Mã Verilog của sách hiện đang ở trạng thái?","",["Chưa biên dịch","Đã chạy trên chip","Đã chuẩn hóa","Đã bỏ"],0,"Sách ghi rõ mã Verilog chưa biên dịch."],
+["mc","Lệnh pt trong thiết kế CPU làm gì?","",["Chỉ đưa giá trị một thanh ghi ra ngoài","Đọc bộ nhớ","Nhảy","Dừng"],0,"pt không đụng đến bộ nhớ."],
+["mc","Thiết kế tiết kiệm tài nguyên gọi là sự gì?","",["Đánh đổi","Lỗi","Đệ quy","Reback"],0,"Chương 31 nói về sự đánh đổi."]]],
+34:["Vòng repeat","♾️",[
+["mc","repeat(max: 4) chạy tối đa mấy lượt?","",["4","5","1","65 536"],0,"max: k chạy tối đa k lượt, dừng sớm nếu cdn đúng hoặc gặp stp."],
+["mc","repeat(2) với cdn.rpr(true) chạy mấy lượt?","",["2","1","0","3"],0,"repeat(k) bắt buộc chạy ít nhất k lượt, không xét cdn."],
+["mc","repeat(max: 2) với cdn.rpr(true) chạy mấy lượt?","",["1","2","0","3"],0,"cdn được kiểm tra sau mỗi lượt, đúng thì thoát."],
+["mc","Biến nào cho biết số lượt đã chạy?","",["rpr.count","rpr.why","cdn.rpr","stp"],0,"rpr.count là số lượt; rpr.why là lý do dừng (stp, cdn, max)."],
+["mc","Mọi vòng repeat bị chặn ở bao nhiêu lượt (lỗi E415)?","",["65 536","1 000","255","2^53"],0,"Cùng con số với hàng rào Reback."]]],
+35:["Dọn bộ nhớ nclean","🧹",[
+["mc","Khối nclean xin bộ nhớ ở phần nào?","",["make.dta{...}","space.local{...}","ed.last{...}","cln"],0,"make.dta là chỗ duy nhất xin nhớ."],
+["mc","ed.last{...} chạy khi nào?","",["Cuối cùng, kể cả khi thân gặp lỗi","Đầu khối","Chỉ khi không có lỗi","Không bao giờ"],0,"Việc dọn phải chạy cả khi thân bị lỗi."],
+["mc","sta.alloc(24) với ô 8 byte cho mấy ô?","",["3","24","8","4"],0,"24 / 8 = 3 ô, chỉ số 0, 1, 2."],
+["mc","Xin bộ nhớ mà không free trong khối ở chế độ strict gây lỗi?","",["E412","E408","E406","E307"],0,"E412: nclean kết thúc mà còn vùng chưa free."],
+["mc","Ghi p[3] trên vùng 3 ô gây lỗi?","",["E408","E412","E411","E307"],0,"E408: ngoài vùng Heap đã cấp."],
+["mc","Dùng biến ngoài space.local trong khối gây lỗi?","",["E307","E406","E411","E412"],0,"E307: biến ngoài space.local."]]],
+36:["Kiểu số & giá trị lỗi","🔢",[
+["mc","float sang int ngầm trong strict gây lỗi?","",["E303","E410","E413","E401"],0,"E303 chặn việc ép ngầm."],
+["mc","Muốn ép float sang int có chủ ý dùng?","",["ids.forceTransfer(float, int)","int(f)","ids.cast","@f"],0,"Khai báo rõ ràng việc chuyển kiểu."],
+["mc","code('a') bằng?","",["10","97","1","0"],0,"Theo bảng mã của Sd++, code('a') = 10."],
+["mc","Giá trị ngoài miền của int(n) gây lỗi?","",["E410","E413","E405","E208"],0,"E410: ngoài miền -2^n đến 2^n."],
+["mc","Dùng ids.res: r = 100 / d, rồi kiểm tra bằng?","",["ok(r)","errcode(d)","ref*(r)","stp[r]"],0,"ok(r) cho biết phép tính có thành công."]]],
+37:["Strict & lenient","🎚️",[
+["mc","Chế độ mặc định là?","",["strict","lenient","tùy tệp","không có"],0,"strict: mọi vi phạm là lỗi và dừng."],
+["mc","Chọn chế độ bằng lệnh nào, đặt ở đâu?","",["ids.mode: lenient $ ở lệnh đầu tiên","define lenient","imp*lenient.$ ở cuối","ids.lenient ##"],0,"Dòng này phải là lệnh đầu tiên của tệp hoặc ngăn."],
+["mc","Gán cho biến chưa khai báo: strict và lenient cho?","",["E301 và W303","W303 và E301","E303 và W304","E201 và W307"],0,"Lenient tự khai báo biến ở lần gán đầu tiên."],
+["mc","Tùy chọn --mode ở dòng lệnh so với dòng ids.mode trong tệp?","",["Dòng lệnh thắng","Tệp thắng","Hai cái bằng nhau","Báo lỗi"],0,"--mode thắng dòng trong tệp."],
+["mc","Lỗi nào không bao giờ được nới, ví dụ ghi ngoài Heap?","",["E408","E301","E201","E412"],0,"Tự sửa kiểu đoán có thể làm hỏng dữ liệu không liên quan."]]],
+38:["Cú pháp bổ sung","🧬",[
+["mc","Gán lại hằng const gây lỗi?","",["E308","E309","E311","E303"],0,"E308: gán lại hằng."],
+["mc","ids.match thiếu nhánh ở strict báo?","",["E309","W310","E308","E414"],0,"Ở lenient chỉ là W310."],
+["mc","ids.assert: tong == 6 $ im lặng nghĩa là?","",["Đạt","Sai","Bị bỏ qua","Lỗi cú pháp"],0,"Tệp kiểm thử chỉ gồm các dòng assert; im lặng là đạt."],
+["mc","ed.last của nclean học từ ngôn ngữ nào?","",["Go (defer)","Rust","Ada","Perl"],0,"Dọn khi thoát: defer của Go."],
+["mc","Một cấu trúc mới phải có gì trước khi vào sách?","",["Mã lỗi, hành vi ở hai chế độ và bài kiểm thử","Chỉ tên","Chỉ ví dụ","Chữ ký tác giả"],0,"Phải qua bốn cửa: giữ gốc, lấp lỗ thật, có mã lỗi, có kiểm thử."]]],
+39:["Xuống phần cứng","⬇️",[
+["mc","Chương trình SdM trong chương in ra 25. Đó là tổng của?","",["các số lẻ 1 đến 9","1 đến 5","các số chẵn","1 đến 10"],0,"1 + 3 + 5 + 7 + 9 = 25."],
+["mc","Trong mã đó jz r3,cuoi dùng để?","",["Bỏ phần cộng khi i chẵn","Dừng máy","Gọi hàm","In ra"],0,"an với 1 lấy bit thấp nhất; 0 là chẵn."],
+["mc","Bỏ jm don trong đường lỗi thì chuyện gì xảy ra?","",["Chạy tiếp vào tot và ghi ngoài khối","Dừng máy ngay","Không đổi gì","Báo E401"],0,"Lỗi kiểu này phá một ô không thuộc mình mà không báo gì."],
+["mc","Mỗi chỗ free thì sp luôn?","",["Về đúng chỗ cũ","Tăng thêm 1","Về 0","Bị xóa"],0,"Không quên trả ở đường nào."]]],
+40:["Tự động hóa","🤖",[
+["mc","Lệnh nào cho công cụ đọc bảng quy tắc dạng JSON?","",["python3 sdpp.py --spec","sdc --json","sd --rules","sdm --table"],0,"--spec xuất bảng quy tắc."],
+["mc","Chia cho 0 trong kết quả JSON có ok bằng?","",["false","true","null","0"],0,"ok = false, mã thoát 1, lỗi E401."],
+["mc","Tiêu đề //@ err: E303 trong tệp kiểm thử nghĩa là?","",["Tệp phải báo đúng lỗi E303","Tệp bỏ qua E303","E303 là ghi chú","Tệp chạy lenient"],0,"Tệp kiểm thử tự nói lỗi mong đợi."],
+["mc","Trường nào của --spec liệt kê các quy tắc không bao giờ nới?","",["modes.never_relaxed","modes.strict","spec.errors","warn"],0,"Đặc tả cho máy đọc."]]],
+41:["Mã C và Java","☕",[
+["mc","Khối C mở và đóng bằng?","",["%C ... %endC","<c> ... </c>","C{ ... }","#C ... ##"],0,"Cặp thứ hai là %Java ... %endJava."],
+["mc","Gọi hàm cong trong khối C từ Sd viết?","",["C.cong(20 ' 22)","cong(20, 22)","call C cong","@cong"],0,"Alias C. chọn module C; ' ngăn đối số."],
+["mc","Dòng chú thích // sd export: ... dùng để?","",["Khai báo hợp đồng kiểu ABI","In chữ","Nạp thư viện","Chạy hàm"],0,"Compiler chưa xác minh thân hàm khớp hợp đồng."],
+["mc","Gọi export ngoại ngữ bằng interpreter báo?","",["E502","E223","E401","E101"],0,"Interpreter không chạy C/Java."],
+["mc","int của Sd ứng với kiểu nào trong C?","",["int64_t","int","char","float"],0,"Trong Java là long."]]],
+42:["Thanh ghi tự đặt","🧾",[
+["mc","Thanh ghi tùy tên trong IDE là?","",["Thanh ghi ảo","Thanh ghi CPU thật","Ô nhớ Android","Biến toàn cục"],0,"Không truy cập CPU thiết bị."],
+["mc","Vùng AaC trong IDE dùng để?","",["Mô phỏng nạp và xóa thanh ghi ảo","Điều khiển phần cứng","Biên dịch C","Nạp ZIP"],0,"Chạy trên bộ mô phỏng, không phải CPU thật."]]],
+43:["SdM trong ứng dụng","📟",[
+["mc","SdM chạy trong ứng dụng ở đâu?","",["SdM Studio","Nút Chạy của interpreter","Trình sinh C99","Console stdin"],0,"Assembler và VM SdM 32-bit chạy trong SdM Studio."],
+["mc","PC và SP của VM SdM có phải địa chỉ trong Android không?","",["Không","Có","Chỉ SP","Chỉ PC"],0,"VM mô phỏng, không chạy lệnh ARM/x86 thật."],
+["mc","SdM-E trong ứng dụng hiện có gì?","",["Chỉ có nội dung giáo trình, chưa có simulator","Simulator đầy đủ","Verilog chạy được","JNI"],0,"Bản đồ giới hạn ở chương 45."]]],
+44:["Heap & biên dịch chặt","🗑️",[
+["mc","mem.collect() cần nạp thư viện nào?","",["imp*mem.$","imp*math.$","imp*gc.$","Không cần"],0,"Cần imp*mem.$."],
+["mc","mem.collect() thu hồi những gì?","",["Block Heap không còn tham chiếu","Bộ nhớ Android","File đang mở","Mọi thứ"],0,"Nó không quét bộ nhớ Android, không đóng file."],
+["mc","Ví dụ giữ block keep rồi collect: in ra?","",["reclaimed=2, live=7","reclaimed=0, live=0","reclaimed=7, live=2","lỗi"],0,"Thu hồi 2 ô, giữ keep."],
+["mc","Chế độ chặt của IDE với W301 (biến không dùng)?","",["Nâng warning thành lỗi, không có source C99","Bỏ qua","Tự xóa biến","Chạy bình thường"],0,"Đọc mã, tệp, dòng, cột rồi sửa nguyên nhân."],
+["mc","Xuất C99 cho chương trình dùng mem.collect() thì?","",["Bị từ chối","Thành công","Tự bỏ collect","Chạy luôn"],0,"Chưa bảo toàn đúng ngữ nghĩa collector."]]],
+45:["Dùng IDE","🛠️",[
+["mc","Trả lời ipt khi chương trình đang chờ dùng?","",["Console stdin","Breakpoint","SdM Studio","Trình xem C99"],0,"Nhập ở console."],
+["mc","Muốn đi từng bước quan sát biến dùng?","",["Breakpoint và step","Sinh C99","Nút Xuất ZIP","Console stdin"],0,"Đặt breakpoint trước nhánh đáng nghi."],
+["mc","Sinh mã C99 trong APK tạo ra?","",["Source văn bản, cần compiler ngoài","Chương trình chạy luôn","Tệp APK","Java .class"],0,"APK không tự tạo executable."],
+["mc","Java được xuất thành tệp?","",["SdForeignJava.java","Main.class","java.sd","jni.so"],0,"Chưa nối JNI."],
+["mc","Đóng gói dự án nhiều tệp bằng?","",["ZIP import/export","PDF","APK","Verilog"],0,"IDE xác thực archive trước khi thay workspace."]]],
+46:["Đồ án tổng hợp","🏆",[
+["mc","Tổng 1 đến 10 bằng?","",["55","45","10","100"],0,"Output mong đợi: Tong = 55."],
+["mc","Ba đường kiểm chứng đồ án là?","",["Interpreter, C99, SdM","Chỉ interpreter","Verilog, Java, C","Rust, Go, Ada"],0,"Mỗi đường là một runtime tách biệt."],
+["mc","Vì sao 55 ở interpreter và SdM giống nhau mà không cùng một máy?","",["Hai runtime độc lập","Cùng CPU","Cùng bộ nhớ","Cùng trình biên dịch"],0,"Hai lần chạy là hai runtime tách biệt."],
+["mc","Thứ tự hợp lý của lộ trình là?","",["Giữ hợp đồng ổn định, thêm kiểm thử, rồi cầu nối Java/JNI","JNI trước","Bỏ kiểm thử","Chạy Verilog trước"],0,"Đây là lộ trình đề xuất, không phải tính năng APK v9."]]],
+47:["PL I: Bảng lệnh SdM","📋",[
+["mc","mv a, n nhận n trong khoảng nào?","",["-32768 đến 32767","0 đến 255","-128 đến 127","0 đến 2^32"],0,"Trường imm của SdM có 16 bit."],
+["mc","dv a, b với b bằng 0 thì?","",["Máy dừng","a = 0","a = b","Chạy tiếp"],0,"Chia 0 thì máy dừng."],
+["mc","nt a làm gì?","",["Đảo mọi bit của a","Cộng a với 1","In a","Nhảy"],0,"nt là phép đảo bit."],
+["mc","sr a, n điền gì vào bên trái?","",["0","1","Bit dấu","Bit thấp"],0,"Dịch phải, điền 0 bên trái."],
+["mc","cl nhãn khác jm nhãn ở chỗ?","",["Lưu địa chỉ kế tiếp vào lr rồi nhảy","Không nhảy","Nhảy nếu a bằng 0","Dừng máy"],0,"rt nhảy về lr."],
+["mc","ps a làm gì?","",["sp giảm 1, ghi a vào ô sp","Đọc ô sp vào a","In a","Nhảy"],0,"pp là lệnh đọc ngược lại."],
+["mc","dd có phải lệnh máy không?","",["Không, chỉ đặt một từ dữ liệu","Có","Là lệnh nhảy","Là lệnh in"],0,"dd đặt nguyên một từ dữ liệu vào ô nhớ."],
+["mc","Mã op của hl là?","",["3F","24","32","20"],0,"pt là 32, jm là 20, rt là 24."]]],
+48:["PL J: Mã hóa bằng tay","✍️",[
+["mc","Công thức từ mã máy là?","",["op x 2^24 + a x 2^20 + b x 2^16 + imm","op + a + b + imm","op x 8 + a x 4 + b","a x op + b x imm"],0,"Mỗi trường nằm ở vị trí cố định."],
+["mc","Hex 8 chữ số của lệnh được chia thế nào?","",["op op a b i i i i","a b op i i i i i","op a b imm imm imm imm imm","imm op a b"],0,"Hai chữ số op, một a, một b, bốn imm."],
+["mc","ai r2, -1 mã hóa thành?","",["0x0D20FFFF","0x01500009","0x11320001","0x24000000"],0,"Số âm dùng 16 bit thấp của dạng bù hai."],
+["mc","st [r2+1], r3 mã hóa thành?","",["0x11320001","0x10320001","0x11230001","0x0D20FFFF"],0,"a = r3 (dữ liệu), b = r2 (địa chỉ)."],
+["mc","Vì sao bộ mã hóa phải xóa bit cao của imm?","",["Số âm có 32 bit 1 sẽ đè lên các trường khác","Để chạy nhanh","Để tiết kiệm bộ nhớ","Không cần"],0,"Chỉ giữ 16 bit thấp."]]],
+49:["Bảng mã lỗi","🚨",[
+["mc","Ghi chú mở mà không đóng?","",["E101","E103","E201","E301"],0,"E101: ghi chú chưa đóng."],
+["mc","Thiếu chốt cuối lệnh (Sd++)?","",["E201","E202","E208","E101"],0,"E201: thiếu chốt $, ₫, € hay #."],
+["mc","Khối chưa khép hoặc khép sai loại?","",["E202","E201","E204","E207"],0,"Ví dụ khép bolean bằng dbl ed."],
+["mc","Thiếu ## cuối tệp Sd++?","",["E208","E210","E211","E215"],0,"E208."],
+["mc","Biến chưa khai báo, trùng tên, sai kiểu lần lượt là?","",["E301, E302, E303","E302, E301, E303","E303, E302, E301","E401, E404, E405"],0,"Nhóm E3xx là lỗi ngữ nghĩa."],
+["mc","Chia cho 0 và chỉ số ngoài khoảng lần lượt là?","",["E401, E404","E404, E401","E405, E406","E402, E408"],0,"Nhóm E4xx là lỗi khi chạy."],
+["mc","free hai lần gây lỗi?","",["E406","E408","E412","E405"],0,"E406."],
+["mc","W302 là cảnh báo gì?","",["sta.alloc không có sta.free tương ứng","while không chỉnh biến","biến không dùng","float cắt sang int"],0,"W201 là while, W301 là biến không dùng."]]],
+50:["PL L: Đối chiếu v10","⚖️",[
+["mc","Khi phần mới xung đột với v10, ai nhường?","",["Phần mới","v10","Cả hai","Tác giả bỏ"],0,"v10 là gốc, không sửa."],
+["mc","Macro phần cứng dùng từ khóa nào, vì defk của v10 đã là cờ chốt tùy biến?","",["defm","defk","defh","macro"],0,"defm."],
+["mc","int an toàn đến bao nhiêu, vượt thì lỗi gì?","",["2^53, E405","2^32, E401","2^16, E303","2^64, E208"],0,"32 bit chỉ là chuyện của máy SdM."],
+["mc","Điều kiện không phải bool ở chế độ lenient thành?","",["W312","W303","W310","W304"],0,"Strict báo E303."],
+["mc","repeat so với for, while, ids sb?","",["Thêm vào, không thay thế","Thay thế","Bị cấm","Chỉ dùng trong SdM"],0,"Vòng repeat bổ sung cho v10."]]],
+51:["PL M: sdm.py & sdme.py","🔧",[
+["mc","sdm.py cần gì để chạy?","",["Chỉ Python 3","Node.js và gcc","Java","Verilog"],0,"Không cần cài thêm gì."],
+["mc","Cờ nào in bảng mã máy từng ô?","",["--list","--trace","--hex","--spec"],0,"--list thêm bảng mã máy."],
+["mc","Cờ nào theo dõi thanh ghi sau mỗi lệnh?","",["--trace","--list","--hex","--mode"],0,"Dùng khi kết quả lạ: tìm lệnh đầu tiên làm giá trị lệch."],
+["mc","sdme.py --hex tệp.hex để làm gì?","",["Xuất tệp nạp cho testbench Verilog","Chạy SdM","Xuất C99","Gỡ lỗi"],0,"Liên quan chương 33."],
+["mc","Thói quen đầu tiên khi học với công cụ là?","",["Đoán trước, chạy sau","Chạy rồi đoán","Đọc mã máy trước","Xóa lỗi"],0,"Ghi dự đoán ra giấy rồi mới chạy."]]],
+52:["PL N: SdM-E","🔌",[
+["mc","Mã lệnh SdM-E dài mấy bit?","",["5","8","16","32"],0,"Mã lệnh là số 5 bit."],
+["mc","mv a, n trong SdM-E nhận n trong khoảng?","",["-128 đến 127","-32768 đến 32767","0 đến 31","0 đến 255"],0,"Số lớn hơn tự thành mv + lh."],
+["mc","SdM-E không có những lệnh nào?","",["ml và dv","ad và sb","ld và st","jz và jn"],0,"Xem chương 32."],
+["mc","lh a, n làm gì?","",["a = (a << 8) | n","a = a + n","a = n","a = a >> 8"],0,"n từ 0 đến 255."],
+["mc","Lệnh nào mất 3 chu kỳ?","",["ld, st, ps, pp","ad, sb","jm, cl","pt, hl"],0,"Mọi lệnh khác mất 2."],
+["mc","Bộ nhớ SdM-E có bao nhiêu từ?","",["4096","256","65 536","1024"],0,"Ngăn xếp bắt đầu ở 4096."],
+["mc","Tệp Verilog sdme_cpu.v đã được kiểm chứng thế nào?","",["Logic qua mô hình Python, cú pháp chưa biên dịch","Chạy trên FPGA","Đã mô phỏng đầy đủ","Chưa kiểm chứng gì"],0,"Máy dựng sách không có trình mô phỏng Verilog."]]],
+53:["PL O: Sd++ cấp cao","🧭",[
+["mc","repeat(max: k) chạy tối đa bao nhiêu lượt tổng cộng?","",["k","k + 1","k - 1","65 536"],0,"after: k mới là 1 + k."],
+["mc","int(n) lưu bao nhiêu bit?","",["n + 2","n","n - 1","2n"],0,"Miền -2^n đến 2^n, ngoài miền là E410."],
+["mc","Dấu của phép % theo?","",["Số bị chia","Số chia","Luôn dương","Luôn âm"],0,"Giống v10."],
+["mc","Mã ký tự trong Sd++ là?","",["Các nhóm không chồng nhau, không phải ASCII","ASCII","Unicode","Nhị phân"],0,"char là phép ngược của code."],
+["mc","ids.res biến lỗi thành gì?","",["Giá trị ref* mã, kênh riêng ok và errcode","Dừng chương trình","Bỏ qua","Cảnh báo"],0,"Lỗi trở thành giá trị."]]],
+54:["PL E: Bảng tra cờ","🏷️",[
+["mc","Cờ ₫ chốt gì?","",["Biến toàn cục trần","Câu lệnh","Khung define","Cả chương trình"],0,"$ chốt lệnh, € chốt khung define."],
+["mc","Cờ # có vai trò gì?","",["Niêm phong defk và là điểm neo phục hồi","Chốt lệnh","Reback","Chú thích"],0,"Thiếu # sau defk là E210."],
+["mc","Trong ids sb, nhánh sửa biến rồi kết thúc bằng?","",["$$ (Reback)","transf $","break $","##"],0,"Reback xét lại điều kiện từ đầu."],
+["mc","Nhánh remaining: ... kết thúc bằng gì để thoát ngay?","",["break $","$$","transf $","€"],0,"transf $ là hoàn tất, break $ là thoát ngay."],
+["mc","Khai báo biến cục bộ int a = 5 trong Sd++ viết?","",["iptedt.int a = 5 $","int a = 5 ed","ids.g: a = 5 ₫","sta(int a)"],0,"Biến toàn cục thì ids.g: ten = gia_tri ₫."]]],
+55:["PL F: Đáp án ch. 1–2","📝",[
+["mc","Chương trình thiếu imp*ioprt.ed khi dùng pri báo lỗi?","",["E205","E204","E101","E301"],0,"Thiếu iid: ref* 0 ed trước } là E204."],
+["mc","17 / 5.0 bằng?","",["3.4","3","2","3.5"],0,"Chia số thực."],
+["mc","2 + 3 * 4 bằng?","",["14","20","24","9"],0,"* ưu tiên hơn +."],
+["mc","a = 12, b = 5. a / b và a % b?","",["2 và 2","2.4 và 2","3 và 1","2 và 5"],0,"Chia nguyên, chia dư."],
+["mc","Dòng iid sta(pri) => \"B\" ed bị sai ở đâu nếu viết 'iid sta(pri) => \"B\" ed'?","",["Thiếu dấu hai chấm sau iid","Thiếu ed","Thiếu sta","Sai ngoặc"],0,"Khuôn: iid: sta(...)."]]],
+56:["PL G: Sd IDE","🧪",[
+["mc","Bộ thông dịch trong sách là gì?","",["Công cụ tham chiếu, không phải trình biên dịch chính thức","Trình biên dịch chính thức","Thư viện","Hệ điều hành"],0,"Sd/Sd++ chưa có trình biên dịch chính thức."],
+["mc","Bao nhiêu chương trình Sd đầy đủ được kiểm chứng?","",["53","11","74","10"],0,"11 chương trình Sd++, 74 so sánh với sdc."],
+["mc","Con số kiểm chứng có bảo đảm mọi chương trình bạn viết đúng không?","",["Không","Có","Chỉ Sd","Chỉ Sd++"],0,"Nó chỉ cho biết chương trình trong sách đã được đối chiếu."],
+["mc","Một phiên làm việc có chủ đích gồm?","",["Soạn, chạy, gỡ lỗi, đối chiếu","Đọc, chép, nộp","Chạy, xóa, chạy","Biên dịch, cài, xóa"],0,"Đoán trước, chạy sau."]]],
+57:["Thuật ngữ & v12","📖",[
+["mc","Họ đôi (khép bằng dbl ed) gồm khối nào?","",["for và while","struct và void","bolean","fn"],0,"Họ đơn: strt, void; họ logic: bln; họ hàm: fn."],
+["mc","Thẻ đặc tả nào dùng cho struct?","",["dta","cdn","unkw","rtn"],0,"cdn điều kiện, unkw cho void, rtn cho fn."],
+["mc","Điểm lỗi là gì?","",["Giá trị ref* N cho biết kết thúc không bình thường","Dòng bị lỗi","Mã E301","Cờ $$"],0,"ref* 0 là thành công."],
+["mc","ABI là gì?","",["Giao diện kiểu và quy ước tên/đối số giữa Sd với export C/Java","Một trình biên dịch","Một cờ chốt","Một thư viện"],0,"Phần V12."],
+["mc","Reachable là gì với đối tượng Heap?","",["Còn đường tham chiếu từ trạng thái sống","Đã bị free","Quá 256 phần tử","Là con trỏ rỗng"],0,"mem.collect() giữ reachable, thu hồi unreachable."],
+["mc","Block tùy biến vượt 256 phần tử nhận lỗi?","",["E221","E223","E502","E415"],0,"Chương 42."],
+["mc","Ba lần chạy cùng cho 55 chứng minh điều gì?","",["Không chứng minh runtime tương đương","Ba runtime giống hệt","Codegen đúng","Compiler đúng"],0,"Kết quả giống nhau chỉ là kết quả giống nhau."]]]};
+const $=s=>document.querySelector(s),A=$("#app");
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={xp:0,gems:0,streak:0,last:"",done:{},extra:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("sdq")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("sdq",JSON.stringify(S))}catch(e){}};
+const lv=()=>(S.xp/60|0)+1;
+function hdr(){return `<div class="top"><span class="chip">🔥 ${S.streak}</span><span class="chip">⭐ ${S.xp} XP</span><span class="chip">💎 ${S.gems}</span></div>`}
+function home(msg){
+ const ids=Object.keys(Q).map(Number),allDone=ids.every(i=>S.done[i]);
+ let h=hdr()+`<div class="lv"><b>Cấp ${lv()}</b> · ${S.xp%60}/60 XP để lên cấp<div class="bar"><i style="width:${S.xp%60/60*100}%"></i></div></div>`;
+ if(msg)h+=`<div class="fb ok">${msg}</div>`;
+ h+=`<div class="path">`;
+ ids.forEach((id,k)=>{const d=S.done[id],lock=id>1&&!S.done[id-1],off=[0,40,-30,30,-20][k%5];
+  h+=`<div style="transform:translateX(${off}px);text-align:center;--i:${k}"><button class="node ${lock?"lock":d?"done":"cur"}" style="animation-delay:-${(k*.7).toFixed(1)}s" ${lock?"disabled":""} onclick="start(${id})">${lock?"🔒":Q[id][1]}</button><div class="lbl">${Q[id][0]}<small>${d?"★".repeat(d)+"☆".repeat(3-d):"Bài "+id}</small></div></div>`});
+ h+=`</div><div class="card"><b>⚔️ Đấu trường</b><br><span style="color:var(--mut)">8 câu ngẫu nhiên từ các bài đã mở. Nhân đôi XP và kim cương!</span><br><br><button class="btn r" ${S.done[1]?"":"disabled"} onclick="start('A')">Vào đấu trường</button></div>
+ <div class="card"><b>🛒 Cửa hàng</b><br><span style="color:var(--mut)">Thêm 1 tim cho lần học kế tiếp (đang có: ${S.extra})</span><br><br><button class="btn b" ${S.gems>=15?"":"disabled"} onclick="buy()">Mua · 15 💎</button></div>`;
+ if(allDone)h+=`<div class="card">🏆 Bạn đã hoàn thành các bài đầu. Hãy luyện đấu trường để lấy ba sao!</div>`;
+ A.innerHTML=h;ent("h"+Math.random())}
+function buy(){if(S.gems>=15){S.gems-=15;S.extra++;save();home("Đã mua thêm 1 tim!")}}
+let R;
+function start(id){
+ let qs=id==="A"?sh(Object.keys(Q).filter(k=>S.done[k]||k==1).flatMap(k=>Q[k][2])).slice(0,8):Q[id][2];
+ R={id,mult:id==="A"?2:1,q:qs.map(x=>({d:x})),i:0,lives:3+(S.extra>0?1:0),combo:0,xp:0,gems:0,miss:0,sel:null,tray:[],chk:false};
+ if(S.extra>0)S.extra--;save();show()}
+function show(){
+ if(R.i>=R.q.length)return fin();
+ const q=R.q[R.i].d,pct=R.i/R.q.length*100;
+ let h=`<div class="prog"><a class="x" onclick="home()">✕</a><div class="bar"><i style="width:${pct}%"></i></div><b>❤️ ${R.lives}</b></div>`;
+ h+=`<h2 style="margin:6px 0">${esc(q[1])}</h2>`;
+ if(q[0]==="mc"){R.o=R.o&&R.oi===R.i?R.o:sh(q[3].map((t,k)=>({t,ok:k===q[4]})));R.oi=R.i;
+  if(q[2])h+=`<pre>${esc(q[2])}</pre>`;
+  R.o.forEach((o,k)=>h+=`<button class="opt ${R.sel===k?"sel":""}" ${R.chk?"disabled":""} onclick="pick(${k})">${esc(o.t)}</button>`)}
+ else{R.pool=R.pool&&R.pi===R.i?R.pool:sh(q[2].map((t,k)=>({t,k})));R.pi=R.i;
+  h+=`<div class="tray">${R.tray.map((o,k)=>`<button class="tk" ${R.chk?"disabled":""} onclick="unt(${k})">${esc(o.t)}</button>`).join("")}</div><div>${R.pool.filter(o=>!R.tray.includes(o)).map(o=>`<button class="tk" ${R.chk?"disabled":""} onclick="addt(${R.pool.indexOf(o)})">${esc(o.t)}</button>`).join("")}</div>`}
+ h+=`<div id="fb"></div><button class="btn" id="go" onclick="${R.chk?"next()":"check()"}" ${R.chk||(q[0]==="mc"?R.sel!==null:R.tray.length)?"":"disabled"}>${R.chk?"Tiếp tục":"Kiểm tra"}</button>`;
+ A.innerHTML=h;ent(R.id+"/"+R.i+"/"+R.q.length)}
+function pick(k){R.sel=k;show()}
+function addt(k){R.tray.push(R.pool[k]);show()}
+function unt(k){R.tray.splice(k,1);show()}
+function check(){
+ const q=R.q[R.i].d;let ok;
+ if(q[0]==="mc")ok=R.o[R.sel].ok;else ok=R.tray.map(o=>o.t).join(" ")===q[2].join(" ");
+ R.chk=true;R.last=ok;show();
+ const fb=$("#fb");
+ if(ok){R.combo++;const x=(10+Math.min(R.combo-1,5)*2)*R.mult;R.xp+=x;R.gems+=R.mult;fx("+"+x+" XP");
+  fb.className="fb ok";fb.innerHTML=`✅ Chính xác! +${x} XP${R.combo>1?" · combo x"+R.combo+" 🔥":""}<span>${esc(q[q.length-1])}</span>`}
+ else{R.lives--;R.miss++;R.combo=0;R.q.push(R.q[R.i]);{const t=$(".tray");if(t)t.classList.add("bad")}
+  fb.className="fb no";fb.innerHTML=`❌ Chưa đúng. ${q[0]==="ord"?"Đáp án: <code>"+esc(q[2].join(" "))+"</code>":""}<span>${esc(q[q.length-1])}</span>`;
+  if(R.lives<=0){$("#go").onclick=over;$("#go").className="btn r";$("#go").textContent="Hết tim"}}
+ if(R.mult&&q[0]==="mc")document.querySelectorAll(".opt").forEach((b,k)=>{if(R.o[k].ok)b.classList.add("ok");else if(k===R.sel)b.classList.add("no")})}
+function next(){R.i++;R.sel=null;R.tray=[];R.chk=false;show()}
+function over(){A.innerHTML=`<div class="big">💔</div><h2 style="text-align:center">Hết tim rồi!</h2><p style="text-align:center">Đừng lo, đọc lại lời giải thích rồi thử lại nhé. XP chỉ được tính khi hoàn thành bài.</p><button class="btn" onclick="start(R.id)">Thử lại</button><br><button class="btn b" onclick="home()">Về bản đồ</button>`;ent("o"+Math.random())}
+function fin(){
+ const stars=R.miss===0?3:R.miss<=2?2:1,bonus=20*R.mult,gb=5*R.mult,today=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();
+ if(S.last!==today){S.streak=S.last===y?S.streak+1:1;S.last=today}
+ const before=lv();S.xp+=R.xp+bonus;S.gems+=R.gems+gb;
+ if(R.id!=="A")S.done[R.id]=Math.max(S.done[R.id]||0,stars);save();
+ A.innerHTML=hdr()+`<div class="big">${R.id==="A"?"⚔️":"🎉"}</div><h2 style="text-align:center">Hoàn thành!</h2><div class="big" style="font-size:40px">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+ <div class="card">+${R.xp+bonus} XP · +${R.gems+gb} 💎 · ${R.miss} lần sai${lv()>before?`<br><b>🆙 Lên cấp ${lv()}!</b>`:""}</div>
+ <button class="btn" onclick="home()">Tiếp tục</button>`;ent("f"+Math.random());confetti()}
+let EK;function ent(k){if(k!==EK){EK=k;A.classList.remove("enter");void A.offsetWidth;A.classList.add("enter")}}
+function fx(t){const b=$("#go");if(!b)return;const r=b.getBoundingClientRect(),d=document.createElement("div");d.className="fx";d.textContent=t;d.style.left=(r.left+r.width/2-30)+"px";d.style.top=(r.top-10)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function confetti(){const c=["#58cc02","#1cb0f6","#ffb800","#ff4b4b","#c77dff"];for(let i=0;i<50;i++){const d=document.createElement("div");d.className="cf";d.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};--dx:${(Math.random()-.5)*160}px;animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}}
+home();
+</script></body></html>

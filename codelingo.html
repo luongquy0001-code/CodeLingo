@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CodeLingo – Học lập trình mỗi ngày</title>
+<style>
+:root{--bg:#fffdf8;--fg:#1e2a32;--mut:#6b7780;--card:#f1ede3;--bd:#ddd6c6;--g:#58b800;--gd:#3f8a00;--r:#e5484d;--rb:#fde8e8;--gb:#e3f6cc;--sh:#d9d2bf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191e;--fg:#eef3f5;--mut:#93a1a9;--card:#1b2830;--bd:#33444e;--rb:#3a1d22;--gb:#1f3a14;--sh:#0a1114}}
+:root[data-theme="dark"]{--bg:#10191e;--fg:#eef3f5;--mut:#93a1a9;--card:#1b2830;--bd:#33444e;--rb:#3a1d22;--gb:#1f3a14;--sh:#0a1114}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-weight:700}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;justify-content:space-between;font-size:18px;padding:4px 4px 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tab{border:2px solid var(--bd);border-bottom-width:4px;background:var(--bg);border-radius:14px;padding:8px 14px;white-space:nowrap}
+.tab.on{border-color:var(--g);background:var(--gb)}
+h2{font-size:28px;margin:18px 4px 4px}
+.sub{color:var(--mut);margin:0 4px 10px;font-weight:600}
+.path{display:flex;flex-direction:column;align-items:center;padding:10px 0 40px}
+.node{width:84px;height:76px;border-radius:50%;border:0;background:var(--g);box-shadow:0 7px 0 var(--gd);font-size:30px;color:#fff;margin-top:8px}
+.node:active{transform:translateY(4px);box-shadow:0 3px 0 var(--gd)}
+.node.done{background:#f5b700;box-shadow:0 7px 0 #b88a00}
+.node:disabled{background:var(--card);box-shadow:0 7px 0 var(--sh);color:var(--mut);cursor:not-allowed}
+.nl{margin:12px 0 18px;font-size:15px}
+.bar{display:flex;align-items:center;gap:12px;padding:4px 0 18px}
+.x{background:none;border:0;font-size:24px;color:var(--mut)}
+.prog{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .3s}
+.q{font-size:22px;margin:6px 2px 16px;line-height:1.35}
+.lang{color:var(--mut);font-size:14px;margin:0 2px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;background:var(--bg);padding:14px;margin-bottom:10px;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.opt.sel{border-color:#1c9bd6;background:#1c9bd61f}
+.code{background:var(--card);border-radius:14px;padding:16px;font:600 17px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0}
+.code input{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--bd);border-radius:8px;padding:2px 8px;width:9ch}
+.ans{min-height:62px;border-bottom:2px solid var(--bd);border-top:2px solid var(--bd);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--bd);border-bottom-width:4px;border-radius:12px;background:var(--bg);padding:10px 14px;font:700 16px ui-monospace,Consolas,monospace}
+.foot{margin-top:auto;padding:16px 0 4px}
+.go{width:100%;border:0;border-radius:16px;background:var(--g);box-shadow:0 5px 0 var(--gd);color:#fff;padding:15px;font-size:18px}
+.go:disabled{background:var(--card);box-shadow:0 5px 0 var(--sh);color:var(--mut);cursor:not-allowed}
+.fb{border-radius:16px;padding:14px;margin-bottom:12px}
+.fb.ok{background:var(--gb);color:var(--gd)}.fb.no{background:var(--rb);color:var(--r)}
+.fb b{display:block;font-size:19px}.fb code{display:block;margin-top:4px;color:var(--fg);font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.go.red{background:var(--r);box-shadow:0 5px 0 #a82a2e}
+.end{text-align:center;margin:auto 0;font-size:20px}.end .big{font-size:72px}
+.stats{display:flex;gap:10px;justify-content:center;margin:18px 0}.stats div{border:2px solid var(--bd);border-radius:14px;padding:10px 18px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 15%,rgba(88,184,0,.22),transparent 45%),radial-gradient(circle at 85% 80%,rgba(28,155,214,.2),transparent 50%);animation:ambient 7s ease-in-out infinite}
+@keyframes ambient{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+button{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):hover{transform:scale(1.03)}
+button:not(:disabled):active{transform:scale(.93) translateY(3px)}
+.go:active{box-shadow:0 1px 0 var(--gd)}
+.node:not(:disabled):not(.done){animation:breatheG 3.2s ease-in-out infinite}
+.node.done{animation:breatheY 4s ease-in-out infinite}
+.node:not(:disabled):active{animation:none}
+@keyframes breatheG{0%,100%{transform:scale(1);box-shadow:0 7px 0 var(--gd),0 0 0 0 rgba(88,184,0,.45)}50%{transform:scale(1.07);box-shadow:0 7px 0 var(--gd),0 0 30px 10px rgba(88,184,0,.4)}}
+@keyframes breatheY{0%,100%{transform:scale(1);box-shadow:0 7px 0 #b88a00,0 0 0 0 rgba(245,183,0,.35)}50%{transform:scale(1.04);box-shadow:0 7px 0 #b88a00,0 0 22px 6px rgba(245,183,0,.35)}}
+.prog i{background:linear-gradient(90deg,var(--g),#9be23a,var(--g));background-size:200% 100%;animation:shine 2.4s linear infinite;box-shadow:0 0 12px rgba(88,184,0,.6)}
+@keyframes shine{to{background-position:-200% 0}}
+.opt.sel,.chip{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.opt.sel{box-shadow:0 0 18px rgba(28,155,214,.35)}
+.fb{animation:rise .45s cubic-bezier(.34,1.56,.64,1)}
+.fb.ok{box-shadow:0 0 24px rgba(88,184,0,.35)}
+@keyframes pop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes rise{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+.end .big{display:inline-block;animation:breatheB 3s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(245,183,0,.5))}
+@keyframes breatheB{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.tab.on{animation:breatheT 3.5s ease-in-out infinite}
+@keyframes breatheT{0%,100%{box-shadow:0 0 0 rgba(88,184,0,0)}50%{box-shadow:0 0 14px rgba(88,184,0,.45)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.sel{display:flex;justify-content:space-between;align-items:center;width:100%;border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;background:var(--bg);padding:12px 16px;font-size:18px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:100%;max-width:520px;max-height:80%;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:rise .4s cubic-bezier(.34,1.56,.64,1)}
+.sh{font-size:20px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lc{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;background:var(--bg);padding:12px 4px}
+.lc.on{border-color:var(--g);background:var(--gb)}
+.li{font-size:30px}.lc small{color:var(--mut);font-size:12px}
+@keyframes fade{from{opacity:0}}
+.dash{display:grid;gap:10px;margin:6px 0 4px}
+.lvl,.goal{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:15px}
+.lvl i,.goal i{flex:1 1 100%;height:10px;border-radius:6px;background:var(--card);overflow:hidden}
+.lvl i b,.goal i b{display:block;height:100%;border-radius:6px;transition:width .6s}
+.lvl i b{background:#ffb800;box-shadow:0 0 10px rgba(255,184,0,.6)}.goal i b{background:#1c9bd6;box-shadow:0 0 10px rgba(28,155,214,.6)}
+.owl{background:var(--card);border-radius:16px;padding:10px 14px;font-size:15px;animation:breatheT 4s ease-in-out infinite}
+.mu{background:none;border:0;font-size:20px;padding:0 4px}
+.combo{background:#ff9600;color:#fff;border-radius:12px;padding:2px 10px;font-size:15px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.shk{display:inline-block;animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.cf{position:fixed;top:-40px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style></head><body><div id="app"></div>
+<script>
+const L={
+py:{n:'Python',i:'🐍',ls:[
+{t:'In ra & biến',q:[
+{k:'mc',q:'Lệnh nào in chữ Hi ra màn hình?',o:['echo "Hi"','print("Hi")','console.log("Hi")','say("Hi")'],a:1},
+{k:'fill',q:'Điền vào để in số 5',c:'___(5)',a:['print']},
+{k:'mc',q:'Cách nào gán biến age bằng 20?',o:['age = 20','int age = 20','var age := 20','age <- 20'],a:0},
+{k:'order',q:'Sắp xếp để in Hello',t:['"Hello"',')','print','('],a:['print','(','"Hello"',')']}]},
+{t:'Điều kiện & vòng lặp',q:[
+{k:'mc',q:'Ký hiệu comment trong Python?',o:['//','#','<!--','/*'],a:1},
+{k:'fill',q:'Hoàn thành câu điều kiện',c:'___ x > 3:\n    print("lớn")',a:['if']},
+{k:'mc',q:'for i in range(3) lặp mấy lần?',o:['2','3','4','Vô hạn'],a:1},
+{k:'order',q:'Sắp xếp vòng lặp',t:['range(3)',':','for','in','i'],a:['for','i','in','range(3)',':']}]},
+{t:'Hàm & list',q:[
+{k:'fill',q:'Từ khóa định nghĩa hàm',c:'___ chao():\n    pass',a:['def']},
+{k:'mc',q:'Thêm phần tử vào cuối list nums?',o:['nums.add(1)','nums.push(1)','nums.append(1)','nums.insert(1)'],a:2},
+{k:'mc',q:'len([4, 5, 6]) trả về?',o:['2','3','6','15'],a:1},
+{k:'fill',q:'Trả giá trị từ hàm',c:'def f():\n    ___ 7',a:['return']}]},
+{t:'Chuỗi & dict',q:[
+{k:'mc',q:'Cách tạo một dict?',o:['[1, 2]','{"a": 1}','(1, 2)','<a=1>'],a:1},
+{k:'fill',q:'Đổi chuỗi thành chữ hoa',c:'"hi".___()',a:['upper']},
+{k:'mc',q:'f"{x}" gọi là gì?',o:['f-string','Regex','Lambda','Tuple'],a:0}]}]},
+js:{n:'JavaScript',i:'🟨',ls:[
+{t:'Console & biến',q:[
+{k:'mc',q:'Lệnh nào in ra console?',o:['print("a")','console.log("a")','echo("a")','System.out("a")'],a:1},
+{k:'fill',q:'Khai báo biến có thể thay đổi',c:'___ score = 0;',a:['let','var']},
+{k:'mc',q:'Comment một dòng trong JS?',o:['#','//','--','%%'],a:1},
+{k:'order',q:'Sắp xếp để in 1',t:['log','console','(','.','1',')',';'],a:['console','.','log','(','1',')',';']}]},
+{t:'Điều kiện & vòng lặp',q:[
+{k:'mc',q:'Toán tử so sánh cả giá trị lẫn kiểu?',o:['=','==','===','=>'],a:2},
+{k:'fill',q:'Hoàn thành câu điều kiện',c:'___ (x > 3) {\n  console.log("lớn");\n}',a:['if']},
+{k:'mc',q:'for (let i=0; i<3; i++) chạy mấy lần?',o:['2','3','4','Vô hạn'],a:1},
+{k:'mc',q:'typeof "5" trả về?',o:['"number"','"string"','"text"','"char"'],a:1}]},
+{t:'Hàm & mảng',q:[
+{k:'fill',q:'Từ khóa khai báo hàm',c:'___ chao() {}',a:['function']},
+{k:'mc',q:'Thêm phần tử vào cuối mảng arr?',o:['arr.append(1)','arr.add(1)','arr.push(1)','arr.put(1)'],a:2},
+{k:'fill',q:'Viết arrow function',c:'const f = (a) ___ a * 2;',a:['=>']},
+{k:'order',q:'Sắp xếp phần thân hàm',t:['a',';','return','+','1'],a:['return','a','+','1',';']}]},
+{t:'DOM & bất đồng bộ',q:[
+{k:'fill',q:'Lấy phần tử theo id',c:'document.___("app")',a:['getElementById']},
+{k:'mc',q:'Hàm nào duyệt mảng và trả về mảng mới?',o:['forEach','map','find','push'],a:1},
+{k:'mc',q:'await chỉ dùng trong hàm khai báo bằng?',o:['async','sync','defer','yield'],a:0}]}]},
+web:{n:'HTML/CSS',i:'🎨',ls:[
+{t:'HTML cơ bản',q:[
+{k:'mc',q:'Thẻ tiêu đề lớn nhất?',o:['<h1>','<h6>','<title>','<head>'],a:0},
+{k:'fill',q:'Thẻ tạo liên kết',c:'<___ href="x.com">Link</a>',a:['a']},
+{k:'mc',q:'Thẻ chèn ảnh?',o:['<image>','<img>','<pic>','<src>'],a:1},
+{k:'mc',q:'Thẻ danh sách không thứ tự?',o:['<ol>','<li>','<ul>','<list>'],a:2}]},
+{t:'CSS cơ bản',q:[
+{k:'fill',q:'Đổi màu chữ',c:'p { ___: red; }',a:['color']},
+{k:'mc',q:'Chọn phần tử có class="btn"?',o:['#btn','.btn','btn','*btn'],a:1},
+{k:'mc',q:'Chọn phần tử có id="main"?',o:['.main','#main','@main','$main'],a:1},
+{k:'order',q:'Sắp xếp quy tắc CSS',t:['}','p','{','color:blue;'],a:['p','{','color:blue;','}']}]},
+{t:'Bố cục',q:[
+{k:'fill',q:'Bật flexbox',c:'div { display: ___; }',a:['flex']},
+{k:'mc',q:'margin dùng để làm gì?',o:['Tạo khoảng cách bên ngoài','Đổi màu nền','Đổi cỡ chữ','Vẽ viền'],a:0},
+{k:'fill',q:'Đổi cỡ chữ',c:'font-___: 20px;',a:['size']},
+{k:'mc',q:'Thuộc tính căn giữa chữ?',o:['text-align: center','align: middle','font-center: yes','text-mid: 1'],a:0}]},
+{t:'Form & responsive',q:[
+{k:'fill',q:'Tạo ô nhập văn bản',c:'<___ type="text">',a:['input']},
+{k:'mc',q:'Đơn vị tương đối theo cỡ chữ gốc?',o:['px','rem','pt','cm'],a:1},
+{k:'mc',q:'@media dùng để làm gì?',o:['Thêm ảnh','Áp CSS theo kích thước màn hình','Tạo animation','Nhúng video'],a:1}]}]},
+c:{n:'C',i:'⚙️',ls:[
+{t:'In ra & biến',q:[
+{k:'mc',q:'Hàm nào in chữ ra màn hình trong C?',o:['print("Hi")','printf("Hi")','cout << "Hi"','echo("Hi")'],a:1},
+{k:'fill',q:'Thư viện cần để dùng printf',c:'#include <___.h>',a:['stdio']},
+{k:'mc',q:'Khai báo biến số nguyên n bằng 5?',o:['int n = 5;','n := 5','var n = 5;','integer n = 5;'],a:0},
+{k:'order',q:'Sắp xếp để in Hello',t:['"Hello"',';',')','printf','('],a:['printf','(','"Hello"',')',';']}]},
+{t:'Kiểu dữ liệu & nhập',q:[
+{k:'mc',q:'Kiểu nào chứa số thực?',o:['int','char','float','void'],a:2},
+{k:'fill',q:'Đọc số nguyên từ bàn phím',c:'scanf("%d", ___n);',a:['&']},
+{k:'mc',q:'Mã định dạng để in số nguyên?',o:['%s','%f','%d','%c'],a:2},
+{k:'mc',q:'Mỗi câu lệnh trong C kết thúc bằng?',o:['Dấu :','Dấu ;','Dấu .','Xuống dòng'],a:1}]},
+{t:'Điều kiện & vòng lặp',q:[
+{k:'fill',q:'Hoàn thành câu điều kiện',c:'___ (x > 3) {\n  printf("lớn");\n}',a:['if']},
+{k:'mc',q:'for (int i=0; i<4; i++) chạy mấy lần?',o:['3','4','5','Vô hạn'],a:1},
+{k:'mc',q:'Toán tử so sánh bằng trong C?',o:['=','==','=>','equals'],a:1},
+{k:'order',q:'Sắp xếp vòng while',t:['{','while','(','x<5',')','}'],a:['while','(','x<5',')','{','}']}]},
+{t:'Hàm, mảng & con trỏ',q:[
+{k:'fill',q:'Hàm main trả về số nguyên',c:'___ main() {\n  return 0;\n}',a:['int']},
+{k:'mc',q:'Khai báo mảng 5 số nguyên?',o:['int a[5];','int a(5);','array a[5];','int[5] a;'],a:0},
+{k:'mc',q:'Ký hiệu lấy địa chỉ của biến x?',o:['*x','&x','@x','#x'],a:1},
+{k:'fill',q:'Khai báo con trỏ tới int',c:'int ___p;',a:['*']}]},
+{t:'Chuỗi & ký tự',q:[
+{k:'mc',q:'Chuỗi trong C thực chất là gì?',o:['Kiểu string','Mảng các char','Kiểu int','Kiểu bool'],a:1},
+{k:'mc',q:'Hằng ký tự như a viết trong cặp dấu nào?',o:['Nháy kép','Nháy đơn','Ngoặc nhọn','Dấu #'],a:1},
+{k:'fill',q:'Hàm đo độ dài chuỗi (string.h)',c:'___(s)',a:['strlen']},
+{k:'order',q:'Sắp xếp để in chuỗi name',t:['name',')','printf','"%s"',',',';','('],a:['printf','(','"%s"',',','name',')',';']}]},
+{t:'break, continue & switch',q:[
+{k:'fill',q:'Thoát khỏi vòng lặp ngay lập tức',c:'while (1) {\n  ___;\n}',a:['break']},
+{k:'mc',q:'continue làm gì trong vòng lặp?',o:['Thoát chương trình','Bỏ qua phần còn lại của lượt lặp này','Dừng hẳn vòng lặp','Chạy lại từ đầu chương trình'],a:1},
+{k:'mc',q:'do { } while (x); chạy tối thiểu mấy lần?',o:['0','1','2','Tùy x'],a:1},
+{k:'fill',q:'Chọn nhánh theo giá trị',c:'___ (x) {\n  case 1: break;\n}',a:['switch']}]},
+{t:'Con trỏ & bộ nhớ',q:[
+{k:'mc',q:'Với int *p = &x; thì *p là gì?',o:['Địa chỉ của p','Giá trị tại ô nhớ p trỏ tới','Kích thước của x','Địa chỉ của x'],a:1},
+{k:'fill',q:'Cấp phát bộ nhớ động',c:'int *a = ___(5 * sizeof(int));',a:['malloc']},
+{k:'fill',q:'Giải phóng bộ nhớ đã cấp phát',c:'___(a);',a:['free']},
+{k:'mc',q:'Con trỏ chưa trỏ đi đâu nên gán bằng?',o:['0x1','NULL','nil','void'],a:1}]},
+{t:'struct & hàm',q:[
+{k:'fill',q:'Khai báo kiểu cấu trúc',c:'___ Point {\n  int x, y;\n};',a:['struct']},
+{k:'mc',q:'Truy cập thành viên x của biến p kiểu struct?',o:['p->x','p.x','p::x','p[x]'],a:1},
+{k:'mc',q:'Hàm không trả về giá trị dùng kiểu nào?',o:['null','empty','void','none'],a:2},
+{k:'order',q:'Sắp xếp khai báo hàm cộng hai số',t:['a',',','int','b','int','int','(',')','add',';'],a:['int','add','(','int','a',',','int','b',')',';']}]},
+{t:'Tiền xử lý & file',q:[
+{k:'fill',q:'Định nghĩa hằng số',c:'#___ PI 3.14',a:['define']},
+{k:'fill',q:'Mở file để đọc',c:'FILE *f = ___("a.txt", "r");',a:['fopen']},
+{k:'mc',q:'Đóng file dùng hàm nào?',o:['close(f)','fclose(f)','end(f)','free(f)'],a:1}]}]},
+java:{n:'Java',i:'☕',ls:[
+{t:'Java cơ bản',q:[
+{k:'mc',q:'Lệnh in ra màn hình trong Java?',o:['System.out.println("Hi");','print("Hi")','console.log("Hi")','echo "Hi"'],a:0},
+{k:'fill',q:'Khai báo biến chuỗi',c:'___ name = "An";',a:['String']},
+{k:'mc',q:'Điểm bắt đầu của chương trình Java?',o:['void start()','public static void main(String[] args)','int run()','function main()'],a:1}]},
+{t:'Hướng đối tượng',q:[
+{k:'fill',q:'Khai báo lớp',c:'___ Dog {}',a:['class']},
+{k:'fill',q:'Tạo đối tượng',c:'Dog d = ___ Dog();',a:['new']},
+{k:'mc',q:'Kế thừa lớp dùng từ khóa nào?',o:['implements','extends','inherits','super'],a:1}]},
+{t:'Mảng & danh sách',q:[
+{k:'fill',q:'Tạo mảng 3 số nguyên',c:'int[] a = new ___[3];',a:['int']},
+{k:'mc',q:'Lấy độ dài mảng a?',o:['a.length','a.length()','a.size()','len(a)'],a:0},
+{k:'mc',q:'Danh sách động trong Java?',o:['ArrayList','Vector3','List[]','DynArray'],a:0}]}]},
+cpp:{n:'C++',i:'➕',ls:[
+{t:'C++ cơ bản',q:[
+{k:'mc',q:'Lệnh in ra màn hình trong C++?',o:['cout << "Hi";','echo "Hi";','print "Hi";','puts.Hi'],a:0},
+{k:'fill',q:'Thư viện nhập xuất',c:'#include <___>',a:['iostream']},
+{k:'mc',q:'Kiểu chuỗi tiện dụng của C++?',o:['std::string','std::text','std::str','std::chars'],a:0}]},
+{t:'OOP & STL',q:[
+{k:'fill',q:'Mảng động của STL',c:'std::___<int> v;',a:['vector']},
+{k:'mc',q:'Khai báo tham chiếu dùng ký hiệu nào?',o:['*','&','@','#'],a:1},
+{k:'fill',q:'Khai báo lớp',c:'___ Cat { public: int age; };',a:['class']}]},
+{t:'Vòng lặp & new',q:[
+{k:'fill',q:'Dùng không gian tên chuẩn',c:'using namespace ___;',a:['std']},
+{k:'mc',q:'Duyệt vector v bằng vòng lặp nào?',o:['for (auto x : v)','foreach x in v','for x of v','loop v'],a:0},
+{k:'fill',q:'Cấp phát động một số nguyên',c:'int *p = ___ int(5);',a:['new']}]}]},
+sql:{n:'SQL',i:'🗄️',ls:[
+{t:'SELECT',q:[
+{k:'mc',q:'Lấy mọi cột của bảng users?',o:['GET * users','SELECT * FROM users;','FIND users.*','PULL * users'],a:1},
+{k:'fill',q:'Lọc các dòng thỏa điều kiện',c:'SELECT * FROM users ___ age > 18;',a:['WHERE','where']},
+{k:'order',q:'Sắp xếp truy vấn lấy cột name',t:['users','SELECT','FROM','name'],a:['SELECT','name','FROM','users']}]},
+{t:'Thêm & gộp',q:[
+{k:'fill',q:'Thêm một dòng mới',c:'___ INTO users VALUES (1, "An");',a:['INSERT','insert']},
+{k:'mc',q:'Hàm đếm số dòng?',o:['SUM()','COUNT()','TOTAL()','LEN()'],a:1},
+{k:'fill',q:'Sắp xếp kết quả theo tuổi',c:'SELECT * FROM users ORDER ___ age;',a:['BY','by']}]},
+{t:'JOIN & cập nhật',q:[
+{k:'fill',q:'Cập nhật dữ liệu',c:'___ users SET age = 20 WHERE id = 1;',a:['UPDATE','update']},
+{k:'mc',q:'Từ khóa nối hai bảng?',o:['JOIN','MERGE','LINK','ATTACH'],a:0},
+{k:'fill',q:'Xóa một dòng',c:'___ FROM users WHERE id = 1;',a:['DELETE','delete']}]}]},
+go:{n:'Go',i:'🐹',ls:[
+{t:'Go cơ bản',q:[
+{k:'mc',q:'Lệnh in ra trong Go?',o:['fmt.Println("Hi")','print("Hi")','echo "Hi"','Console.Write("Hi")'],a:0},
+{k:'fill',q:'Khai báo hàm',c:'___ main() {}',a:['func']},
+{k:'mc',q:'Khai báo ngắn gọn biến x bằng 5?',o:['x := 5','int x = 5;','let x = 5','x <- 5'],a:0}]},
+{t:'Điều khiển & slice',q:[
+{k:'fill',q:'Vòng lặp duy nhất của Go',c:'___ i := 0; i < 3; i++ {}',a:['for']},
+{k:'mc',q:'Tạo slice số nguyên?',o:['[]int{1, 2}','int[1, 2]','list<int>','[1, 2].int'],a:0},
+{k:'fill',q:'Chạy hàm song song (goroutine)',c:'___ work()',a:['go']}]},
+{t:'Map, struct & lỗi',q:[
+{k:'fill',q:'Khai báo map',c:'m := ___[string]int{}',a:['map']},
+{k:'fill',q:'Khai báo kiểu cấu trúc',c:'type P ___ { X int }',a:['struct']},
+{k:'mc',q:'Cách xử lý lỗi thông dụng của Go?',o:['try/catch','Trả về giá trị error','throw','on error goto'],a:1}]}]},
+rust:{n:'Rust',i:'🦀',ls:[
+{t:'Rust cơ bản',q:[
+{k:'mc',q:'Macro in ra màn hình?',o:['println!("Hi");','print("Hi")','echo!("Hi")','puts "Hi"'],a:0},
+{k:'fill',q:'Khai báo biến',c:'___ x = 5;',a:['let']},
+{k:'fill',q:'Cho phép biến thay đổi',c:'let ___ x = 5;',a:['mut']}]},
+{t:'Ownership & hàm',q:[
+{k:'mc',q:'Rust quản lý bộ nhớ bằng?',o:['Garbage collector','Quy tắc ownership','malloc/free thủ công','Đếm tham chiếu luôn bật'],a:1},
+{k:'fill',q:'Khai báo hàm',c:'___ add(a: i32, b: i32) -> i32 {\n  a + b\n}',a:['fn']},
+{k:'mc',q:'Mượn tham chiếu tới x?',o:['&x','*x','@x','ref x'],a:0}]},
+{t:'Struct & match',q:[
+{k:'fill',q:'So khớp mẫu',c:'___ x {\n  1 => {}\n  _ => {}\n}',a:['match']},
+{k:'fill',q:'Khai báo cấu trúc',c:'___ Point { x: i32 }',a:['struct']},
+{k:'mc',q:'Kiểu Option chứa giá trị nào?',o:['Some hoặc None','Ok hoặc Err','True hoặc False','Null hoặc Void'],a:0}]}]},
+php:{n:'PHP',i:'🐘',ls:[
+{t:'PHP cơ bản',q:[
+{k:'mc',q:'Lệnh in chuỗi trong PHP?',o:['echo "Hi";','print("Hi")','console.log("Hi")','puts "Hi"'],a:0},
+{k:'mc',q:'Biến PHP bắt đầu bằng ký tự?',o:['$','@','#','%'],a:0},
+{k:'fill',q:'Mở thẻ PHP',c:'<?___',a:['php']}]},
+{t:'Hàm & mảng',q:[
+{k:'fill',q:'Khai báo hàm',c:'___ chao() {}',a:['function']},
+{k:'mc',q:'Mảng kết hợp trong PHP?',o:['["a" => 1]','{a: 1}','(a: 1)','<a=1>'],a:0},
+{k:'fill',q:'Toán tử nối chuỗi',c:'"a" ___ "b"',a:['.']}]},
+{t:'Vòng lặp & OOP',q:[
+{k:'fill',q:'Duyệt mảng',c:'___ ($a as $x) {}',a:['foreach']},
+{k:'fill',q:'Khai báo lớp',c:'___ Dog {}',a:['class']},
+{k:'mc',q:'Truy cập thuộc tính của đối tượng hiện tại?',o:['$this->name','this.name','self::name','$this.name'],a:0}]}]},
+swift:{n:'Swift',i:'🐦',ls:[
+{t:'Swift cơ bản',q:[
+{k:'mc',q:'Lệnh in ra trong Swift?',o:['println!("Hi")','print("Hi")','Console.Write("Hi")','echo "Hi"'],a:1},
+{k:'fill',q:'Khai báo hằng số',c:'___ pi = 3.14',a:['let']},
+{k:'mc',q:'Từ khóa khai báo biến thay đổi được?',o:['var','mut','let','dyn'],a:0}]},
+{t:'Hàm & Optional',q:[
+{k:'fill',q:'Khai báo hàm',c:'___ add(a: Int) {}',a:['func']},
+{k:'mc',q:'Giá trị có thể rỗng gọi là?',o:['Optional','Nullable','Maybe','Void'],a:0},
+{k:'fill',q:'Khai báo kiểu cấu trúc',c:'___ Point { var x = 0 }',a:['struct']}]},
+{t:'Mảng & vòng lặp',q:[
+{k:'fill',q:'Duyệt mảng',c:'___ x in [1, 2, 3] {}',a:['for']},
+{k:'mc',q:'Khai báo mảng số nguyên?',o:['[1, 2, 3]','int[] a','{1, 2, 3}','array(1, 2, 3)'],a:0},
+{k:'fill',q:'Giải nén Optional an toàn',c:'___ let v = opt {}',a:['if']}]}]},
+kotlin:{n:'Kotlin',i:'🟣',ls:[
+{t:'Kotlin cơ bản',q:[
+{k:'mc',q:'Lệnh in ra trong Kotlin?',o:['println("Hi")','System.out("Hi")','echo "Hi"','Print("Hi")'],a:0},
+{k:'fill',q:'Biến bất biến',c:'___ x = 5',a:['val']},
+{k:'fill',q:'Biến có thể thay đổi',c:'___ y = 5',a:['var']}]},
+{t:'Hàm & null',q:[
+{k:'fill',q:'Khai báo hàm',c:'___ add(a: Int, b: Int) = a + b',a:['fun']},
+{k:'mc',q:'Kiểu cho phép null?',o:['String?','String!','String*','String&'],a:0},
+{k:'fill',q:'Lớp dữ liệu',c:'___ class User(val name: String)',a:['data']}]}]},
+ts:{n:'TypeScript',i:'🔷',ls:[
+{t:'Kiểu cơ bản',q:[
+{k:'mc',q:'TypeScript khác JavaScript ở điểm nào?',o:['Có kiểu tĩnh','Chạy nhanh hơn Rust','Không cần biên dịch','Chỉ dùng cho CSS'],a:0},
+{k:'fill',q:'Gán kiểu số',c:'let n: ___ = 5;',a:['number']},
+{k:'fill',q:'Khai báo kiểu đối tượng',c:'___ User { name: string }',a:['interface']}]},
+{t:'Union & hàm',q:[
+{k:'mc',q:'Kiểu mảng chuỗi?',o:['string[]','array<str>','[string]','str[]'],a:0},
+{k:'fill',q:'Kiểu hợp (union)',c:'let v: string ___ number;',a:['|']},
+{k:'fill',q:'Hàm không trả về gì',c:'function f(): ___ {}',a:['void']}]}]},
+ruby:{n:'Ruby',i:'💎',ls:[
+{t:'Ruby cơ bản',q:[
+{k:'mc',q:'Lệnh in ra trong Ruby?',o:['puts "Hi"','echo "Hi"','print.Hi','console.log "Hi"'],a:0},
+{k:'fill',q:'Kết thúc khối lệnh',c:'def hi\n  puts 1\n___',a:['end']},
+{k:'mc',q:'Comment một dòng trong Ruby?',o:['//','#','--','%'],a:1}]},
+{t:'Lặp & lớp',q:[
+{k:'fill',q:'Lặp 3 lần',c:'3.___ { puts "a" }',a:['times']},
+{k:'mc',q:'Mảng trong Ruby?',o:['[1, 2, 3]','{1, 2, 3}','(1, 2, 3)','<1, 2, 3>'],a:0},
+{k:'fill',q:'Khai báo lớp',c:'___ Dog\nend',a:['class']}]}]},
+r:{n:'R',i:'📊',ls:[
+{t:'R cơ bản',q:[
+{k:'mc',q:'Gán giá trị trong R?',o:['x <- 5','x := 5','let x = 5','int x = 5'],a:0},
+{k:'fill',q:'Tạo vector',c:'v <- ___(1, 2, 3)',a:['c']},
+{k:'fill',q:'In giá trị ra',c:'___(v)',a:['print']}]},
+{t:'Thống kê & hàm',q:[
+{k:'fill',q:'Tính trung bình',c:'___(v)',a:['mean']},
+{k:'mc',q:'Bảng dữ liệu trong R?',o:['data.frame','table.sheet','dataset[]','matrix.csv'],a:0},
+{k:'fill',q:'Khai báo hàm',c:'f <- ___(x) { x * 2 }',a:['function']}]}]}
+};
+const X={
+py:{t:'Lỗi & list nhanh',q:[
+{k:'fill',q:'Bắt lỗi',c:'___:\n    x = 1/0\nexcept ZeroDivisionError:\n    pass',a:['try']},
+{k:'mc',q:'Tạo list bình phương nhanh?',o:['[x*x for x in a]','map x*x a','{x*x in a}','for x*x a'],a:0},
+{k:'fill',q:'Nhập thư viện',c:'___ math',a:['import']}]},
+js:{t:'Object & JSON',q:[
+{k:'mc',q:'Chuyển object thành chuỗi JSON?',o:['JSON.stringify(o)','JSON.parse(o)','o.toJSON()','String.json(o)'],a:0},
+{k:'fill',q:'Truy cập thuộc tính a',c:'const o = {a: 1};\nconsole.log(o.___);',a:['a']},
+{k:'mc',q:'Toán tử spread viết thế nào?',o:['...','::','**','&&'],a:0}]},
+web:{t:'Bảng & ngữ nghĩa',q:[
+{k:'fill',q:'Thẻ hàng của bảng',c:'<table><___><td>1</td></tr></table>',a:['tr']},
+{k:'mc',q:'Thẻ ngữ nghĩa cho phần điều hướng?',o:['<nav>','<div>','<span>','<go>'],a:0},
+{k:'fill',q:'Đổi màu nền',c:'body { ___-color: #fff; }',a:['background']}]},
+c:{t:'Toán tử & ép kiểu',q:[
+{k:'mc',q:'7 / 2 với hai số int cho kết quả?',o:['3.5','3','4','2'],a:1},
+{k:'fill',q:'Phép chia lấy dư',c:'int r = 7 ___ 2;',a:['%']},
+{k:'fill',q:'Ép kiểu sang float',c:'float f = (___)7 / 2;',a:['float']}]},
+java:{t:'Ngoại lệ',q:[
+{k:'fill',q:'Bắt ngoại lệ',c:'___ {\n  risky();\n} catch (Exception e) {}',a:['try']},
+{k:'mc',q:'Ném ngoại lệ dùng từ khóa?',o:['throw','raise','emit','fail'],a:0},
+{k:'mc',q:'Từ khóa ngăn kế thừa một lớp?',o:['final','static','const','lock'],a:0}]},
+cpp:{t:'Template & lambda',q:[
+{k:'fill',q:'Khai báo template',c:'___<typename T>\nT big(T a, T b);',a:['template']},
+{k:'mc',q:'Lambda trong C++ bắt đầu bằng?',o:['[]','()','{}','<>'],a:0},
+{k:'fill',q:'Kiểu tự suy luận',c:'___ x = 5;',a:['auto']}]},
+sql:{t:'GROUP BY & LIMIT',q:[
+{k:'fill',q:'Nhóm các dòng',c:'SELECT age, COUNT(*) FROM users GROUP ___ age;',a:['BY','by']},
+{k:'fill',q:'Giới hạn số dòng',c:'SELECT * FROM users ___ 5;',a:['LIMIT','limit']},
+{k:'mc',q:'Loại bỏ dòng trùng?',o:['DISTINCT','UNIQUE ROW','SINGLE','NODUP'],a:0}]},
+go:{t:'Con trỏ & interface',q:[
+{k:'mc',q:'Lấy địa chỉ của x trong Go?',o:['&x','*x','@x','ptr x'],a:0},
+{k:'fill',q:'Khai báo interface',c:'type S ___ { Area() float64 }',a:['interface']},
+{k:'fill',q:'Hoãn chạy đến cuối hàm',c:'___ fmt.Println("bye")',a:['defer']}]},
+rust:{t:'Vec & Result',q:[
+{k:'fill',q:'Tạo Vec',c:'let v = ___![1, 2, 3];',a:['vec']},
+{k:'fill',q:'Duyệt Vec',c:'___ x in v.iter() {}',a:['for']},
+{k:'mc',q:'Kiểu dùng để trả về thành công hoặc lỗi?',o:['Result','Error?','Try','Except'],a:0}]},
+php:{t:'Form & session',q:[
+{k:'mc',q:'Mảng chứa dữ liệu form gửi bằng POST?',o:['$_POST','$POST','$_FORM','$post[]'],a:0},
+{k:'fill',q:'Bắt đầu session',c:'___();',a:['session_start']},
+{k:'fill',q:'Kiểm tra biến tồn tại',c:'___($x)',a:['isset']}]},
+swift:{t:'Class & guard',q:[
+{k:'fill',q:'Khai báo lớp',c:'___ Dog {}',a:['class']},
+{k:'fill',q:'Thoát sớm nếu không thỏa điều kiện',c:'___ x > 0 else { return }',a:['guard']},
+{k:'mc',q:'Toán tử ép mở Optional bắt buộc?',o:['!','?','#','&'],a:0}]},
+kotlin:{t:'when & collections',q:[
+{k:'fill',q:'Biểu thức chọn nhánh',c:'___ (x) {\n  1 -> "một"\n  else -> "khác"\n}',a:['when']},
+{k:'mc',q:'Danh sách bất biến trong Kotlin?',o:['listOf(1, 2)','List.new','[1, 2].const','immutable(1, 2)'],a:0},
+{k:'fill',q:'Nội suy biến x trong chuỗi',c:'println("x = $___")',a:['x']}]},
+ts:{t:'Generic & enum',q:[
+{k:'fill',q:'Tham số kiểu generic',c:'function id<___>(a: T): T { return a; }',a:['T']},
+{k:'fill',q:'Khai báo enum',c:'___ Color { Red, Green }',a:['enum']},
+{k:'mc',q:'Thuộc tính không bắt buộc?',o:['name?: string','name!: string','name*: string','optional name'],a:0}]},
+ruby:{t:'Hash & block',q:[
+{k:'mc',q:'Hash trong Ruby?',o:['{ a: 1 }','[a: 1]','(a: 1)','<a: 1>'],a:0},
+{k:'fill',q:'Duyệt mảng với block',c:'[1, 2].___ { |x| puts x }',a:['each']},
+{k:'mc',q:'Ký tự đầu của biến thể hiện (instance)?',o:['@','$','#','&'],a:0}]},
+r:{t:'Vòng lặp & điều kiện',q:[
+{k:'fill',q:'Vòng lặp',c:'___ (i in 1:3) { print(i) }',a:['for']},
+{k:'mc',q:'1:3 tạo ra dãy nào?',o:['1 2 3','1 3','3 1','chuỗi 1:3'],a:0},
+{k:'fill',q:'Điều kiện',c:'___ (x > 3) { print("lớn") }',a:['if']}]}
+};
+for(const k in X)L[k].ls.push(X[k]);
+Object.assign(L,{
+csharp:{n:'C#',i:'🟪',ls:[{t:'Làm quen C#',q:[
+{k:'mc',q:'Lệnh in ra trong C#?',o:['Console.WriteLine("Hi");','print("Hi")','System.out.println("Hi")','echo "Hi"'],a:0},
+{k:'fill',q:'Khai báo biến kiểu suy luận',c:'___ x = 5;',a:['var']},
+{k:'fill',q:'Khai báo lớp',c:'___ Dog {}',a:['class']}]}]},
+dart:{n:'Dart',i:'🎯',ls:[{t:'Làm quen Dart',q:[
+{k:'mc',q:'Điểm bắt đầu chương trình Dart?',o:['void main()','start()','def main','func main'],a:0},
+{k:'fill',q:'In ra màn hình',c:'___("Hi");',a:['print']},
+{k:'fill',q:'Biến kiểu suy luận',c:'___ x = 5;',a:['var']}]}]},
+bash:{n:'Bash',i:'🐚',ls:[{t:'Làm quen Bash',q:[
+{k:'fill',q:'In ra terminal',c:'___ "Hi"',a:['echo']},
+{k:'mc',q:'Gán biến name trong Bash?',o:['name=An','name = An','$name=An','set name An'],a:0},
+{k:'fill',q:'Liệt kê file chi tiết',c:'___ -l',a:['ls']}]}]},
+lua:{n:'Lua',i:'🌙',ls:[{t:'Làm quen Lua',q:[
+{k:'fill',q:'In ra màn hình',c:'___("Hi")',a:['print']},
+{k:'fill',q:'Biến cục bộ',c:'___ x = 5',a:['local']},
+{k:'mc',q:'Kết thúc khối if trong Lua?',o:['end','}','fi','endif'],a:0}]}]},
+perl:{n:'Perl',i:'🐪',ls:[{t:'Làm quen Perl',q:[
+{k:'fill',q:'In ra màn hình',c:'___ "Hi";',a:['print']},
+{k:'mc',q:'Biến vô hướng trong Perl bắt đầu bằng?',o:['$','@','%','&'],a:0},
+{k:'mc',q:'Mảng trong Perl bắt đầu bằng?',o:['@','$','%','#'],a:0}]}]},
+haskell:{n:'Haskell',i:'🧮',ls:[{t:'Làm quen Haskell',q:[
+{k:'mc',q:'Haskell thuộc kiểu ngôn ngữ nào?',o:['Hàm thuần túy','Hướng đối tượng','Thủ tục','Assembly'],a:0},
+{k:'fill',q:'In ra màn hình',c:'main = ___ "Hi"',a:['putStrLn']},
+{k:'mc',q:'Kiểu của hàm cộng hai Int?',o:['Int -> Int -> Int','Int + Int','(Int, Int)','add Int'],a:0}]}]},
+scala:{n:'Scala',i:'🔴',ls:[{t:'Làm quen Scala',q:[
+{k:'fill',q:'Biến bất biến',c:'___ x = 5',a:['val']},
+{k:'fill',q:'Biến thay đổi được',c:'___ y = 5',a:['var']},
+{k:'fill',q:'Khai báo hàm',c:'___ add(a: Int, b: Int) = a + b',a:['def']}]}]},
+julia:{n:'Julia',i:'🔬',ls:[{t:'Làm quen Julia',q:[
+{k:'fill',q:'In ra màn hình',c:'___("Hi")',a:['println','print']},
+{k:'fill',q:'Khai báo hàm',c:'___ f(x)\n  x * 2\nend',a:['function']},
+{k:'mc',q:'Chỉ số mảng trong Julia bắt đầu từ?',o:['1','0','-1','Tùy'],a:0}]}]},
+matlab:{n:'MATLAB',i:'📐',ls:[{t:'Làm quen MATLAB',q:[
+{k:'mc',q:'Chỉ số mảng trong MATLAB bắt đầu từ?',o:['1','0','-1','2'],a:0},
+{k:'fill',q:'Hiển thị giá trị',c:'___("Hi")',a:['disp']},
+{k:'mc',q:'Dấu chấm phẩy cuối dòng làm gì?',o:['Ẩn kết quả in ra','Kết thúc chương trình','Tạo comment','Nối dòng'],a:0}]}]},
+elixir:{n:'Elixir',i:'💧',ls:[{t:'Làm quen Elixir',q:[
+{k:'fill',q:'In ra màn hình',c:'IO.___("Hi")',a:['puts']},
+{k:'mc',q:'Toán tử pipe trong Elixir?',o:['|>','->','=>','<<'],a:0},
+{k:'fill',q:'Khai báo hàm',c:'___ add(a, b) do\n  a + b\nend',a:['def']}]}]},
+asm:{n:'Assembly',i:'🔩',ls:[{t:'Làm quen Assembly',q:[
+{k:'mc',q:'Lệnh sao chép giá trị (x86)?',o:['mov','set','put','copy'],a:0},
+{k:'mc',q:'Lệnh cộng (x86)?',o:['add','plus','sum','join'],a:0},
+{k:'mc',q:'eax là gì?',o:['Thanh ghi 32 bit','Biến toàn cục','Một hàm','Một nhãn'],a:0}]}]},
+solidity:{n:'Solidity',i:'⛓️',ls:[{t:'Làm quen Solidity',q:[
+{k:'fill',q:'Khai báo hợp đồng thông minh',c:'___ Coin {}',a:['contract']},
+{k:'mc',q:'Kiểu dùng cho địa chỉ ví?',o:['address','wallet','string','account'],a:0},
+{k:'fill',q:'Hàm gọi được từ bên ngoài',c:'function f() ___ {}',a:['public','external']}]}]},
+fortran:{n:'Fortran',i:'🚀',ls:[{t:'Làm quen Fortran',q:[
+{k:'fill',q:'Bắt đầu chương trình',c:'___ hello',a:['program']},
+{k:'fill',q:'In ra màn hình',c:'___ *, "Hi"',a:['print']},
+{k:'mc',q:'Khai báo số nguyên n?',o:['integer :: n','int n;','var n','n: int'],a:0}]}]},
+ps:{n:'PowerShell',i:'🪟',ls:[{t:'Làm quen PowerShell',q:[
+{k:'fill',q:'In ra màn hình',c:'Write-___ "Hi"',a:['Host']},
+{k:'mc',q:'Biến trong PowerShell bắt đầu bằng?',o:['$','@','#','%'],a:0},
+{k:'mc',q:'Lệnh liệt kê file chuẩn?',o:['Get-ChildItem','list-files','dir-all','ls-ps'],a:0}]}]}
+});
+L.js.ls.push(
+{t:'Chuỗi & số',q:[
+{k:'mc',q:'Chuyển chuỗi "5" thành số?',o:['Number("5")','int("5")','toInt("5")','"5".num()'],a:0},
+{k:'fill',q:'Độ dài chuỗi s',c:'s.___',a:['length']},
+{k:'mc',q:'Math.max(1, 5, 3) trả về?',o:['5','1','3','9'],a:0}]},
+{t:'Mảng nâng cao',q:[
+{k:'fill',q:'Lọc mảng',c:'a.___(x => x > 2)',a:['filter']},
+{k:'fill',q:'Tính tổng mảng',c:'a.___((s, x) => s + x, 0)',a:['reduce']},
+{k:'mc',q:'Kiểm tra mảng có chứa 3?',o:['a.includes(3)','a.has(3)','a.contains(3)','a.in(3)'],a:0}]}
+);
+L.java.ls.push(
+{t:'Chuỗi & so sánh',q:[
+{k:'mc',q:'So sánh nội dung hai String?',o:['a.equals(b)','a == b','a.same(b)','a === b'],a:0},
+{k:'fill',q:'Độ dài chuỗi',c:'s.___()',a:['length']},
+{k:'mc',q:'Ghép chuỗi bằng toán tử?',o:['+','&','.','++'],a:0}]},
+{t:'Interface & static',q:[
+{k:'fill',q:'Khai báo interface',c:'___ Shape {}',a:['interface']},
+{k:'fill',q:'Lớp thực thi interface',c:'class A ___ Shape {}',a:['implements']},
+{k:'fill',q:'Thành viên thuộc lớp, không cần đối tượng',c:'public ___ int n = 0;',a:['static']}]}
+);
+L.cpp.ls.push(
+{t:'Vector & nhập',q:[
+{k:'fill',q:'Thêm vào cuối vector',c:'v.___(4);',a:['push_back']},
+{k:'fill',q:'Số phần tử vector',c:'v.___()',a:['size']},
+{k:'mc',q:'Nhập từ bàn phím trong C++?',o:['cin >> x;','scanf x','input(x)','read x'],a:0}]},
+{t:'Kế thừa & virtual',q:[
+{k:'fill',q:'Kế thừa công khai',c:'class B : ___ A {};',a:['public']},
+{k:'fill',q:'Hàm ảo',c:'___ void f();',a:['virtual']},
+{k:'mc',q:'Hàm tạo (constructor) có tên?',o:['Trùng tên lớp','init','new','create'],a:0}]}
+);
+L.go.ls.push(
+{t:'Hàm & hằng',q:[
+{k:'fill',q:'Hàm trả về giá trị và lỗi',c:'func f() (int, ___) {}',a:['error']},
+{k:'fill',q:'Khai báo hằng số',c:'___ Pi = 3.14',a:['const']},
+{k:'mc',q:'Chương trình Go chạy chứa package?',o:['main','app','start','root'],a:0}]},
+{t:'Goroutine & channel',q:[
+{k:'fill',q:'Tạo channel',c:'ch := make(___ int)',a:['chan']},
+{k:'mc',q:'Gửi giá trị 1 vào channel ch?',o:['ch <- 1','ch.send(1)','send ch 1','1 -> ch'],a:0},
+{k:'fill',q:'Đọc từ channel',c:'v := <-___',a:['ch']}]}
+);
+L.rust.ls.push(
+{t:'Chuỗi & mượn',q:[
+{k:'mc',q:'Kiểu chuỗi sở hữu dữ liệu?',o:['String','str*','Text','char[]'],a:0},
+{k:'fill',q:'Mượn để thay đổi',c:'let r = &___ x;',a:['mut']},
+{k:'mc',q:'Mỗi giá trị có mấy chủ sở hữu?',o:['Một','Hai','Không giới hạn','Không có'],a:0}]},
+{t:'Enum & trait',q:[
+{k:'fill',q:'Khai báo enum',c:'___ Dir { Up, Down }',a:['enum']},
+{k:'fill',q:'Khai báo trait',c:'___ Speak {}',a:['trait']},
+{k:'fill',q:'Cài trait cho kiểu',c:'___ Speak for Dog {}',a:['impl']}]}
+);
+L.php.ls.push(
+{t:'Chuỗi & mảng',q:[
+{k:'fill',q:'Độ dài chuỗi',c:'___($s)',a:['strlen']},
+{k:'mc',q:'Chuỗi nháy đơn trong PHP có thay biến không?',o:['Không','Có','Báo lỗi','Chạy hàm'],a:0},
+{k:'fill',q:'Đếm phần tử mảng',c:'___($a)',a:['count']}]},
+{t:'include & CSDL',q:[
+{k:'fill',q:'Chèn file khác',c:'___ "a.php";',a:['include','require']},
+{k:'mc',q:'Thư viện kết nối CSDL hiện đại?',o:['PDO','PDF','PNG','PSR'],a:0},
+{k:'mc',q:'Chống SQL injection bằng?',o:['Prepared statement','Nối chuỗi trực tiếp','echo','die()'],a:0}]}
+);
+L.swift.ls.push(
+{t:'Switch & mảng',q:[
+{k:'mc',q:'Số phần tử mảng a?',o:['a.count','a.length','len(a)','a.size()'],a:0},
+{k:'fill',q:'Chọn nhánh theo giá trị',c:'___ x {\n  case 1: break\n  default: break\n}',a:['switch']},
+{k:'mc',q:'Nhánh mặc định trong switch?',o:['default','else','otherwise','*'],a:0}]},
+{t:'Optional & enum',q:[
+{k:'fill',q:'Giá trị mặc định cho Optional',c:'let n = opt ___ 0',a:['??']},
+{k:'fill',q:'Khai báo enum',c:'___ Dir { case up }',a:['enum']},
+{k:'mc',q:'Gán khi Optional có giá trị?',o:['if let','if not nil =','when let','maybe'],a:0}]}
+);
+L.kotlin.ls.push(
+{t:'Lớp & kế thừa',q:[
+{k:'fill',q:'Lớp cho phép kế thừa',c:'___ class A',a:['open']},
+{k:'fill',q:'Khai báo đối tượng duy nhất',c:'___ Config',a:['object']},
+{k:'mc',q:'Từ khóa hàm tạo phụ?',o:['constructor','init2','new','make'],a:0}]},
+{t:'Lambda & collections',q:[
+{k:'fill',q:'Biến đổi list',c:'list.___ { it * 2 }',a:['map']},
+{k:'fill',q:'Lọc list',c:'list.___ { it > 1 }',a:['filter']},
+{k:'mc',q:'Tên mặc định tham số lambda đơn?',o:['it','x','this','arg'],a:0}]}
+);
+L.ts.ls.push(
+{t:'Class & quyền',q:[
+{k:'fill',q:'Thuộc tính chỉ dùng trong lớp',c:'___ name: string;',a:['private']},
+{k:'fill',q:'Thuộc tính chỉ đọc',c:'___ id: number;',a:['readonly']},
+{k:'mc',q:'Hàm khởi tạo của class?',o:['constructor','init','new','make'],a:0}]},
+{t:'Type & module',q:[
+{k:'fill',q:'Bí danh kiểu',c:'___ ID = string | number;',a:['type']},
+{k:'fill',q:'Xuất một hằng',c:'___ const a = 1;',a:['export']},
+{k:'mc',q:'Kiểu chưa biết nhưng an toàn?',o:['unknown','nothing','maybe','blank'],a:0}]}
+);
+L.ruby.ls.push(
+{t:'Chuỗi & symbol',q:[
+{k:'mc',q:'Symbol trong Ruby viết thế nào?',o:[':name','"name"','#name','@@name'],a:0},
+{k:'fill',q:'Chuyển chữ hoa',c:'"hi".___',a:['upcase']},
+{k:'mc',q:'Nội suy biến name vào chuỗi?',o:['"#{name}"','"${name}"','"{name}"','"%name"'],a:0}]},
+{t:'Kế thừa & mixin',q:[
+{k:'fill',q:'Kế thừa lớp',c:'class B ___ A\nend',a:['<']},
+{k:'fill',q:'Tự sinh getter/setter',c:'___ :name',a:['attr_accessor']},
+{k:'fill',q:'Gộp module vào lớp',c:'___ Walkable',a:['include']}]}
+);
+L.r.ls.push(
+{t:'Data frame',q:[
+{k:'fill',q:'Tạo data frame',c:'df <- ___(x = 1:3)',a:['data.frame']},
+{k:'fill',q:'Lấy cột x',c:'df$___',a:['x']},
+{k:'fill',q:'Xem vài dòng đầu',c:'___(df)',a:['head']}]},
+{t:'Hàm apply',q:[
+{k:'fill',q:'Áp hàm lên từng phần tử',c:'___(v, function(x) x * 2)',a:['sapply','lapply']},
+{k:'mc',q:'Tổng của vector v?',o:['sum(v)','total(v)','add(v)','v.sum()'],a:0},
+{k:'fill',q:'Nạp thư viện',c:'___(ggplot2)',a:['library']}]}
+);
+L.py.ls.push(
+{t:'while & input',q:[
+{k:'fill',q:'Đọc dữ liệu người dùng nhập',c:'name = ___("Tên: ")',a:['input']},
+{k:'mc',q:'while True: sẽ chạy thế nào?',o:['Vô hạn đến khi break','Đúng 1 lần','Không bao giờ','Đến khi hết list'],a:0},
+{k:'fill',q:'Chuyển chuỗi "5" sang số nguyên',c:'n = ___("5")',a:['int']}]},
+{t:'Tuple, set & slicing',q:[
+{k:'mc',q:'[0, 1, 2, 3][1:3] cho kết quả?',o:['[1, 2]','[1, 2, 3]','[0, 1, 2]','[2, 3]'],a:0},
+{k:'mc',q:'set khác list ở điểm nào?',o:['Không chứa phần tử trùng','Có thứ tự theo chỉ số','Sửa được từng ký tự','Luôn tăng dần'],a:0},
+{k:'mc',q:'Tuple có đặc điểm gì?',o:['Bất biến','Chỉ chứa số','Chỉ có 2 phần tử','Là một hàm'],a:0}]},
+{t:'Lớp & đối tượng',q:[
+{k:'fill',q:'Khai báo lớp',c:'___ Dog:\n    pass',a:['class']},
+{k:'fill',q:'Hàm khởi tạo của lớp',c:'class Dog:\n    def ___(self, name):\n        self.name = name',a:['__init__']},
+{k:'mc',q:'self trong phương thức là gì?',o:['Chính đối tượng hiện tại','Tên lớp','Hàm đặc biệt','Từ khóa vòng lặp'],a:0}]},
+{t:'File & module',q:[
+{k:'fill',q:'Mở file',c:'f = ___("a.txt")',a:['open']},
+{k:'fill',q:'Tự đóng file khi xong',c:'___ open("a.txt") as f:',a:['with']},
+{k:'mc',q:'Đọc toàn bộ nội dung file f?',o:['f.read()','f.get()','f.all()','read(f.all)'],a:0}]}
+);
+L.web.ls.push(
+{t:'Văn bản & thẻ',q:[
+{k:'fill',q:'Thẻ đoạn văn',c:'<___>Xin chào</p>',a:['p']},
+{k:'mc',q:'Thẻ nhấn mạnh (in đậm) có ngữ nghĩa?',o:['<strong>','<big>','<em>','<small>'],a:0},
+{k:'fill',q:'Thẻ xuống dòng',c:'Dòng 1<___>Dòng 2',a:['br']}]},
+{t:'Box model & màu',q:[
+{k:'mc',q:'Thứ tự từ trong ra ngoài của box model?',o:['content, padding, border, margin','margin, border, padding, content','content, margin, padding, border','padding, content, border, margin'],a:0},
+{k:'fill',q:'Bo góc phần tử',c:'border-___: 8px;',a:['radius']},
+{k:'fill',q:'Khoảng đệm bên trong',c:'___: 10px;',a:['padding']}]},
+{t:'Flexbox sâu hơn',q:[
+{k:'fill',q:'Căn giữa theo trục chính',c:'justify-___: center;',a:['content']},
+{k:'fill',q:'Căn giữa theo trục phụ',c:'align-___: center;',a:['items']},
+{k:'mc',q:'Xếp các phần tử theo cột?',o:['flex-direction: column','flex-flow: row','direction: down','flex-col: 1'],a:0}]},
+{t:'Vị trí & hover',q:[
+{k:'mc',q:'Phần tử dính theo màn hình khi cuộn?',o:['position: fixed','position: static','position: ghost','float: stay'],a:0},
+{k:'fill',q:'Hiệu ứng khi rê chuột',c:'a:___ { color: red; }',a:['hover']},
+{k:'fill',q:'Chuyển động mượt',c:'___: all 0.3s;',a:['transition']}]}
+);
+L.sql.ls.push(
+{t:'Toán tử & lọc',q:[
+{k:'fill',q:'Lọc theo khoảng',c:'WHERE age ___ 18 AND 30',a:['BETWEEN','between']},
+{k:'fill',q:'Tìm theo mẫu',c:'WHERE name ___ "A%"',a:['LIKE','like']},
+{k:'mc',q:'Lọc theo nhiều giá trị?',o:['IN (1, 2)','ANY 1,2','OR LIST','HAS (1,2)'],a:0}]},
+{t:'Hàm tổng hợp',q:[
+{k:'mc',q:'Hàm tính trung bình cột?',o:['AVG()','MEAN()','MID()','AVRG()'],a:0},
+{k:'fill',q:'Giá trị lớn nhất',c:'SELECT ___(age) FROM users;',a:['MAX','max']},
+{k:'fill',q:'Lọc nhóm sau GROUP BY',c:'GROUP BY age ___ COUNT(*) > 1',a:['HAVING','having']}]},
+{t:'Tạo bảng & khóa',q:[
+{k:'fill',q:'Tạo bảng mới',c:'___ TABLE users (id INT);',a:['CREATE','create']},
+{k:'mc',q:'Khóa chính (PRIMARY KEY) có đặc điểm?',o:['Duy nhất, định danh mỗi dòng','Cho phép trùng','Luôn là chữ','Chỉ là cột cuối'],a:0},
+{k:'mc',q:'Khóa ngoại liên kết tới?',o:['Khóa chính của bảng khác','File ngoài','Một hàm','Một biến'],a:0}]},
+{t:'JOIN nâng cao',q:[
+{k:'mc',q:'LEFT JOIN giữ lại?',o:['Mọi dòng bảng trái','Chỉ dòng khớp','Mọi dòng bảng phải','Không dòng nào'],a:0},
+{k:'fill',q:'Điều kiện nối bảng',c:'JOIN orders ___ users.id = orders.uid',a:['ON','on']},
+{k:'mc',q:'INNER JOIN trả về?',o:['Các dòng khớp ở cả hai bảng','Mọi dòng cả hai bảng','Chỉ bảng trái','Chỉ bảng phải'],a:0}]}
+);
+L.c.ls.push(
+{t:'Mảng 2 chiều',q:[
+{k:'fill',q:'Khai báo ma trận 3x3',c:'int m[3][___];',a:['3']},
+{k:'mc',q:'m[1][2] là phần tử ở đâu (chỉ số từ 0)?',o:['Hàng 1, cột 2','Hàng 2, cột 1','Hàng 1, cột 1','Cột 1, hàng 3'],a:0},
+{k:'mc',q:'Chỉ số mảng trong C bắt đầu từ?',o:['0','1','-1','Tùy khai báo'],a:0},
+{k:'fill',q:'Khởi tạo mảng',c:'int a[3] = ___1, 2, 3};',a:['{']}]},
+{t:'Con trỏ & mảng',q:[
+{k:'mc',q:'Tên mảng a trong biểu thức thường tương đương với?',o:['Con trỏ tới phần tử đầu','Độ dài mảng','Giá trị cuối','Một chuỗi'],a:0},
+{k:'fill',q:'Truy cập a[2] bằng con trỏ',c:'*(a + ___)',a:['2']},
+{k:'mc',q:'Với int *p (int 4 byte), p++ tăng địa chỉ bao nhiêu byte?',o:['1','4','8','0'],a:1},
+{k:'fill',q:'Tính số phần tử của mảng a',c:'int n = ___(a) / sizeof(a[0]);',a:['sizeof']}]},
+{t:'Chuỗi nâng cao',q:[
+{k:'fill',q:'Sao chép chuỗi',c:'___(dest, src);',a:['strcpy']},
+{k:'fill',q:'So sánh hai chuỗi',c:'if (___(a, b) == 0)',a:['strcmp']},
+{k:'fill',q:'Nối chuỗi',c:'___(a, b);',a:['strcat']},
+{k:'mc',q:'Vì sao không dùng == để so sánh chuỗi?',o:['Nó so sánh địa chỉ','Nó chậm','Nó bị cấm','Nó chỉ cho số'],a:0}]},
+{t:'Đệ quy & phạm vi',q:[
+{k:'mc',q:'Hàm đệ quy cần gì để dừng?',o:['Điều kiện cơ sở','Biến toàn cục','Từ khóa loop','Con trỏ NULL'],a:0},
+{k:'fill',q:'Giai thừa đệ quy',c:'int f(int n) {\n  if (n <= 1) return 1;\n  return n * ___(n - 1);\n}',a:['f']},
+{k:'fill',q:'Biến giữ giá trị giữa các lần gọi hàm',c:'___ int count = 0;',a:['static']},
+{k:'mc',q:'Biến khai báo trong hàm có phạm vi?',o:['Cục bộ trong hàm','Toàn chương trình','Mọi file','Không có'],a:0}]},
+{t:'enum, typedef & union',q:[
+{k:'fill',q:'Liệt kê hằng',c:'___ Color { RED, GREEN };',a:['enum']},
+{k:'fill',q:'Đặt bí danh cho kiểu',c:'___ unsigned int uint;',a:['typedef']},
+{k:'mc',q:'union khác struct ở điểm nào?',o:['Các thành viên dùng chung vùng nhớ','Có hàm thành viên','Không có kiểu','Luôn nhỏ hơn 1 byte'],a:0},
+{k:'mc',q:'RED trong enum Color { RED, GREEN } mặc định bằng?',o:['0','1','-1','100'],a:0}]},
+{t:'Toán tử bit',q:[
+{k:'mc',q:'5 & 3 bằng? (101 & 011)',o:['1','7','6','0'],a:0},
+{k:'mc',q:'5 | 3 bằng? (101 | 011)',o:['1','7','6','0'],a:1},
+{k:'fill',q:'Dịch trái 1 bit (4 thành 8)',c:'int x = 4 ___ 1;',a:['<<']},
+{k:'mc',q:'5 ^ 3 (XOR) bằng?',o:['6','7','2','0'],a:0}]},
+{t:'Con trỏ hàm & const',q:[
+{k:'fill',q:'Trỏ fp tới hàm sq',c:'int (*fp)(int) = ___;',a:['sq','&sq']},
+{k:'mc',q:'const int x = 5; có nghĩa là?',o:['x không được sửa','x là biến toàn cục','x là con trỏ','x tự tăng'],a:0},
+{k:'fill',q:'Con trỏ tới giá trị không được sửa',c:'___ int *p;',a:['const']},
+{k:'mc',q:'Gọi hàm qua con trỏ fp?',o:['fp(3)','call fp 3','fp.run(3)','&fp[3]'],a:0}]},
+{t:'File & lỗi hay gặp',q:[
+{k:'fill',q:'Đọc một dòng từ file',c:'___(buf, 100, f);',a:['fgets']},
+{k:'fill',q:'Ghi có định dạng vào file',c:'___(f, "%d", x);',a:['fprintf']},
+{k:'mc',q:'Quên free sau malloc gây ra?',o:['Rò rỉ bộ nhớ','Lỗi cú pháp','Biên dịch thất bại','Không gì cả'],a:0},
+{k:'mc',q:'Ghi ra ngoài biên mảng gây ra?',o:['Hành vi không xác định','Lỗi biên dịch luôn','Tự mở rộng mảng','Giá trị 0'],a:0}]},
+{t:'Biên dịch & header',q:[
+{k:'fill',q:'Biên dịch bằng gcc ra file app',c:'gcc main.c -___ app',a:['o']},
+{k:'mc',q:'Chương trình C chạy bắt đầu từ hàm nào?',o:['main','start','init','run'],a:0},
+{k:'mc',q:'#include "my.h" khác <stdio.h> ở điểm nào?',o:['Tìm file trong thư mục dự án trước','Là comment','Chỉ dùng cho C++','Chạy lúc runtime'],a:0},
+{k:'fill',q:'Chống include lặp trong header',c:'#___ MY_H\n#define MY_H',a:['ifndef']}]}
+);
+L.c.ls.push(
+{t:'Kiểu & kích thước',q:[
+{k:'mc',q:'sizeof(char) luôn bằng?',o:['1','2','4','8'],a:0},
+{k:'fill',q:'Số nguyên không âm',c:'___ int x = 5;',a:['unsigned']},
+{k:'fill',q:'Số nguyên dài hơn int',c:'___ x;',a:['long']},
+{k:'fill',q:'Hằng giới hạn của int (limits.h)',c:'int m = ___;',a:['INT_MAX']}]},
+{t:'printf & scanf',q:[
+{k:'fill',q:'In số thực 2 chữ số thập phân',c:'printf("%.___f", x);',a:['2']},
+{k:'fill',q:'In số nguyên dạng hex',c:'printf("%___", 255);',a:['x']},
+{k:'mc',q:'scanf trả về gì?',o:['Số mục đọc thành công','Giá trị vừa đọc','Luôn 0','Độ dài chuỗi'],a:0},
+{k:'fill',q:'In một ký tự',c:'printf("%___", 65);',a:['c']}]},
+{t:'Thứ tự ưu tiên',q:[
+{k:'mc',q:'int i = 5; int a = i++; thì a bằng?',o:['5','6','4','0'],a:0},
+{k:'mc',q:'int i = 5; int a = ++i; thì a bằng?',o:['6','5','4','7'],a:0},
+{k:'fill',q:'Toán tử điều kiện 3 ngôi',c:'int m = a > b ___ a : b;',a:['?']},
+{k:'mc',q:'Với a && b, nếu a sai thì?',o:['b không được tính','b vẫn được tính','Báo lỗi','a bị đổi'],a:0}]},
+{t:'Con trỏ cấp 2',q:[
+{k:'fill',q:'Khai báo con trỏ tới con trỏ',c:'int ___pp;',a:['**']},
+{k:'mc',q:'char *s[3] là gì?',o:['Mảng 3 con trỏ char','Con trỏ tới mảng 3 char','Mảng 3 char','Một hàm'],a:0},
+{k:'mc',q:'Giải tham chiếu con trỏ NULL gây ra?',o:['Segmentation fault','Giá trị 0','Không gì','Chỉ cảnh báo'],a:0},
+{k:'fill',q:'Lấy giá trị qua con trỏ cấp 2',c:'int v = ___pp;',a:['**']}]},
+{t:'Cấp phát động nâng cao',q:[
+{k:'fill',q:'Cấp phát và gán 0',c:'int *a = ___(5, sizeof(int));',a:['calloc']},
+{k:'fill',q:'Đổi kích thước vùng nhớ',c:'a = ___(a, 10 * sizeof(int));',a:['realloc']},
+{k:'mc',q:'malloc thất bại trả về?',o:['NULL','0 byte','-1','Chương trình dừng'],a:0},
+{k:'mc',q:'Nên làm gì sau free(p)?',o:['Gán p = NULL','Gọi free lần nữa','Dùng *p','Không cần gì'],a:0}]},
+{t:'Truyền tham số',q:[
+{k:'mc',q:'C truyền tham số thông thường theo cách nào?',o:['Truyền giá trị (bản sao)','Tham chiếu','Theo tên','Con trỏ tự động'],a:0},
+{k:'fill',q:'Hàm hoán đổi cần nhận con trỏ',c:'void swap(int ___a, int *b)',a:['*']},
+{k:'fill',q:'Gọi swap bằng địa chỉ',c:'swap(___x, &y);',a:['&']},
+{k:'mc',q:'Mảng truyền vào hàm thực chất là?',o:['Con trỏ tới phần tử đầu','Bản sao cả mảng','Độ dài mảng','Một chuỗi'],a:0}]},
+{t:'struct nâng cao',q:[
+{k:'fill',q:'Đặt tên kiểu cho struct',c:'___ struct { int x; } Pt;',a:['typedef']},
+{k:'fill',q:'Truy cập thành viên qua con trỏ p',c:'p___x = 3;',a:['->']},
+{k:'mc',q:'Khai báo mảng 3 struct Pt?',o:['Pt a[3];','Pt[3] a;','array Pt a;','Pt a(3);'],a:0},
+{k:'mc',q:'sizeof struct có thể lớn hơn tổng các trường vì?',o:['Căn lề (padding)','Lỗi trình biên dịch','Biến toàn cục','Con trỏ ẩn'],a:0}]},
+{t:'Danh sách liên kết',q:[
+{k:'fill',q:'Nút chứa con trỏ tới nút kế',c:'struct Node {\n  int v;\n  struct Node *___;\n};',a:['next']},
+{k:'fill',q:'Cấp phát một nút',c:'struct Node *n = ___(sizeof(struct Node));',a:['malloc']},
+{k:'fill',q:'Duyệt đến hết danh sách',c:'while (p != ___) p = p->next;',a:['NULL']},
+{k:'mc',q:'Ưu điểm so với mảng?',o:['Chèn/xóa ở đầu nhanh','Truy cập theo chỉ số O(1)','Dùng ít bộ nhớ hơn','Không cần con trỏ'],a:0}]},
+{t:'Thư viện chuẩn',q:[
+{k:'fill',q:'Căn bậc hai (math.h)',c:'double r = ___(16);',a:['sqrt']},
+{k:'fill',q:'Lũy thừa 2 mũ 3',c:'double r = ___(2, 3);',a:['pow']},
+{k:'fill',q:'Kiểm tra ký tự là chữ số (ctype.h)',c:'if (___(c))',a:['isdigit']},
+{k:'fill',q:'Số ngẫu nhiên (stdlib.h)',c:'int r = ___();',a:['rand']}]},
+{t:'Đối số dòng lệnh',q:[
+{k:'fill',q:'Chữ ký main nhận đối số',c:'int main(int ___, char *argv[])',a:['argc']},
+{k:'mc',q:'argv[0] thường là?',o:['Tên chương trình','Đối số đầu của người dùng','Số đối số','NULL'],a:0},
+{k:'fill',q:'Thoát chương trình với mã 1',c:'___(1);',a:['exit']},
+{k:'mc',q:'main trả về 0 nghĩa là?',o:['Chạy thành công','Có lỗi','Chưa xong','Bị ngắt'],a:0}]},
+{t:'Lỗi & gỡ lỗi',q:[
+{k:'mc',q:'Dùng biến chưa khởi tạo gây ra?',o:['Giá trị rác','Luôn là 0','Lỗi cú pháp','Tự khởi tạo'],a:0},
+{k:'mc',q:'Con trỏ trỏ vào vùng đã free gọi là?',o:['Dangling pointer','Null pointer','Wild array','Static pointer'],a:0},
+{k:'fill',q:'Kiểm tra giả định (assert.h)',c:'___(x > 0);',a:['assert']},
+{k:'mc',q:'Công cụ tìm rò rỉ bộ nhớ?',o:['valgrind','make','vim','ls'],a:0}]}
+);
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const def=()=>({lang:'py',xp:0,streak:0,last:'',done:{}});
+let S;try{S=JSON.parse(localStorage.getItem('cl'))||def()}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem('cl',JSON.stringify(S))}catch(e){}};
+let Q=null;
+const lvl=x=>Math.floor(x/100)+1;
+const dayXP=()=>S.day&&S.day.d==new Date().toDateString()?S.day.xp:0;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const OKM=['Chính xác! 🎉','Quá đỉnh! 🔥','Tuyệt vời! ⭐','Đúng rồi, giỏi lắm! 💪','Hoàn hảo! 🚀'];
+function tip(){const g=dayXP();if(g>=30)return 'Bạn đã đạt mục tiêu hôm nay! Học thêm để lên cấp nhé.';if(S.streak>0&&g==0)return 'Giữ chuỗi '+S.streak+' ngày nào! Chỉ cần 1 bài.';return rnd(['Mỗi ngày một chút, lập trình viên giỏi lên!','Sai cũng không sao, lỗi là thầy giáo tốt.','Thử bài tiếp theo nào!','Liên tiếp đúng 3 câu sẽ có combo thưởng XP!'])}
+let ac;
+function beep(t){try{if(S.mute)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const f=t==1?[660,880]:t==2?[523,659,784,1047]:[220,160];f.forEach((v,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=v;o.type='triangle';g.gain.value=.08;const s=ac.currentTime+i*.1;o.connect(g);g.connect(ac.destination);o.start(s);g.gain.exponentialRampToValueAtTime(.001,s+.18);o.stop(s+.2)})}catch(e){}}
+function confetti(){const c=['🎉','⭐','✨','🔥','💚','🎊'];for(let i=0;i<40;i++){const s=document.createElement('span');s.className='cf';s.textContent=rnd(c);s.style.cssText=`left:${Math.random()*100}vw;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.5}s;font-size:${18+Math.random()*18}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+let menuOpen=false;function toggleMenu(){menuOpen=!menuOpen;home()}
+function menuHTML(){return `<div class=ov onclick="toggleMenu()"><div class=sheet onclick="event.stopPropagation()"><div class=sh>Chọn ngôn ngữ</div><div class=grid>${Object.keys(L).map(k=>{const t=L[k].ls.length,d=(S.done[k]||[]).length;return `<button class="lc ${k==S.lang?'on':''}" onclick="pick('${k}')"><span class=li>${L[k].i}</span><b>${L[k].n}</b><small>${d}/${t} bài</small></button>`}).join('')}</div></div></div>`}
+function pick(k){S.lang=k;menuOpen=false;save();home()}
+function home(){
+ Q=null;const lg=L[S.lang],d=S.done[S.lang]||[];
+ app.innerHTML=`<div class=top><span>🔥 ${S.streak} ngày</span><span>⭐ ${S.xp} XP</span><button class=mu onclick="S.mute=!S.mute;save();home()">${S.mute?'🔇':'🔊'}</button></div>
+ <div class=dash><div class=lvl>🏅 Cấp ${lvl(S.xp)} <small>(${S.xp%100}/100 XP)</small><i><b style="width:${S.xp%100}%"></b></i></div>
+ <div class=goal>🎯 Mục tiêu hôm nay: ${Math.min(dayXP(),30)}/30 XP<i><b style="width:${Math.min(100,dayXP()/30*100)}%"></b></i></div>
+ <div class=owl>🦉 ${tip()}</div></div>
+ <button class=sel onclick="toggleMenu()"><span>${lg.i} ${lg.n}</span><span>▾</span></button>${menuOpen?menuHTML():''}
+ <h2>${lg.i} ${lg.n}</h2><p class=sub>Hoàn thành ${d.length}/${lg.ls.length} bài</p>
+ <div class=path>${lg.ls.map((l,i)=>{const ok=d.includes(i),open=i==0||d.includes(i-1);
+ return `<button class="node ${ok?'done':''}" style="translate:${[0,56,-56][i%3]}px 0" ${open?'':'disabled'} onclick="start(${i})">${ok?'✓':open?'★':'🔒'}</button><div class=nl>${esc(l.t)}</div>`}).join('')}</div>`;
+}
+function start(i){const l=L[S.lang].ls[i];Q={li:i,qs:l.q.slice(),n:l.q.length,i:0,c:0,h:5,sel:null,tok:[],chk:false,ok:false};render()}
+function tk(j,add){if(Q.chk)return;if(add)Q.tok.push(j);else Q.tok=Q.tok.filter(x=>x!=j);render()}
+function ready(q){return q.k=='mc'?Q.sel!==null:q.k=='fill'?!!(Q.sel||'').trim():Q.tok.length>0}
+function render(){
+ const q=Q.qs[Q.i];let b='';
+ if(q.k=='mc')b=q.o.map((o,j)=>`<button class="opt ${Q.sel===j?'sel':''}" ${Q.chk?'disabled':''} onclick="Q.sel=${j};render()">${esc(o)}</button>`).join('');
+ if(q.k=='fill')b=`<pre class=code>${esc(q.c).replace('___',`<input autocomplete=off autocapitalize=off spellcheck=false value="${esc(Q.sel||'')}" ${Q.chk?'disabled':''} oninput="Q.sel=this.value;$('#chk').disabled=!this.value.trim()">`)}</pre>`;
+ if(q.k=='order'){const bank=q.t.map((_,j)=>j).filter(j=>!Q.tok.includes(j));
+  b=`<div class=ans>${Q.tok.map(j=>`<button class=chip onclick="tk(${j},0)">${esc(q.t[j])}</button>`).join('')}</div><div class=bank>${bank.map(j=>`<button class=chip onclick="tk(${j},1)">${esc(q.t[j])}</button>`).join('')}</div>`}
+ const sol=q.k=='mc'?q.o[q.a]:q.k=='fill'?q.a[0]:q.a.join(' ');
+ const foot=Q.chk?`<div class="fb ${Q.ok?'ok':'no'}"><b>${Q.ok?rnd(OKM):'Chưa đúng, cố lên!'}</b>${Q.ok?'':`<code>Đáp án: ${esc(sol)}</code>`}</div><button class="go ${Q.ok?'':'red'}" onclick="next()">Tiếp tục</button>`
+  :`<button id=chk class=go ${ready(q)?'':'disabled'} onclick="check()">Kiểm tra</button>`;
+ app.innerHTML=`<div class=bar><button class=x onclick="home()" aria-label="Thoát">✕</button><div class=prog><i style="width:${Q.c/Q.n*100}%"></i></div>${Q.cb>=2?`<span class=combo>🔥 x${Q.cb}</span>`:''}<span class="${Q.shake?'shk':''}">❤️ ${Q.h}</span></div>
+ <p class=lang>${L[S.lang].i} ${L[S.lang].n}</p><div class=q>${esc(q.q)}</div>${b}<div class=foot>${foot}</div>`;
+ const fi=$('.code input');if(fi&&!Q.chk)fi.focus();
+}
+function check(){
+ const q=Q.qs[Q.i];let ok;
+ if(q.k=='mc')ok=Q.sel===q.a;
+ else if(q.k=='fill')ok=q.a.includes((Q.sel||'').trim().replace(/\s+/g,' '));
+ else ok=Q.tok.map(j=>q.t[j]).join(' ')==q.a.join(' ');
+ Q.chk=true;Q.ok=ok;
+ if(ok){Q.c++;Q.cb=(Q.cb||0)+1;Q.xp=(Q.xp||0)+(Q.cb>=3?2:0);beep(1)}else{Q.h--;Q.cb=0;Q.qs.push(q);Q.shake=1;beep(0)}
+ render();
+}
+function next(){
+ if(Q.h<=0)return fail();
+ if(Q.i+1>=Q.qs.length)return win();
+ Q.i++;Q.shake=0;Q.sel=null;Q.tok=[];Q.chk=false;render();
+}
+function fail(){
+ app.innerHTML=`<div class=end><div class=big>💔</div><p>Hết tim rồi! Ôn lại và thử lần nữa nhé.</p></div><div class=foot><button class=go onclick="start(${Q.li})">Học lại</button></div>`;
+}
+function win(){
+ const d=S.done[S.lang]||(S.done[S.lang]=[]);if(!d.includes(Q.li))d.push(Q.li);
+ const gain=10+Q.h*2+(Q.xp||0),td=new Date().toDateString();
+ if(S.last!=td){S.streak=S.last==new Date(Date.now()-864e5).toDateString()?S.streak+1:1;S.last=td}
+ const lv0=lvl(S.xp);S.xp+=gain;if(!S.day||S.day.d!=td)S.day={d:td,xp:0};S.day.xp+=gain;Q.up=lvl(S.xp)>lv0;save();confetti();beep(2);
+ app.innerHTML=`<div class=end><div class=big>🏆</div>${Q.up?'<p>🎊 Lên cấp '+lvl(S.xp)+'!</p>':''}<p>Hoàn thành bài học!</p><div class=stats><div>⭐ +${gain} XP</div><div>❤️ ${Q.h}</div><div>🔥 ${S.streak}</div></div></div><div class=foot><button class=go onclick="home()">Tiếp tục</button></div>`;
+}
+home();
+</script></body></html>
